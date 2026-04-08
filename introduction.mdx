@@ -1,0 +1,52 @@
+---
+title: "Introduction"
+description: "Claude Skills is a collection of skills, commands, agents, and components that extend Claude Code's capabilities."
+---
+
+Claude Skills is an open-source library of reusable instruction sets for [Claude Code](https://claude.ai/claude-code). Each item teaches Claude specialized knowledge or behavior — install any of them in seconds with a single `curl` command and get immediate access to deep expertise in frontend development, n8n automation, design, copywriting, testing, and more.
+
+## Item types
+
+Claude Skills contains four types of items that you can install and combine.
+
+<CardGroup cols={2}>
+  <Card title="Skills" icon="brain" href="/skills/overview">
+    Instruction sets loaded as context. They extend Claude's knowledge in a specific domain — from writing production-grade React components to orchestrating n8n workflows.
+  </Card>
+  <Card title="Commands" icon="terminal" href="/commands/overview">
+    Slash commands you trigger directly in Claude Code. Commands like `/commit`, `/pr`, and `/ship` automate common developer workflows.
+  </Card>
+  <Card title="Agents" icon="robot" href="/agents/code-reviewer">
+    Specialized agents built for complex, multi-step tasks. Agents operate autonomously and are designed for work that requires judgment across many files or systems.
+  </Card>
+  <Card title="Components" icon="layers" href="/components/illustrations">
+    Reusable code components you drop into your project. The `illustrations` component ships 27 SVG illustration components and 30 brand logo components ready for landing pages.
+  </Card>
+</CardGroup>
+
+## Project structure
+
+The repository is organized by item type. Each item lives in its own directory with a main file and an optional `manifest.yaml`.
+
+```
+claude-skills/
+├── skills/           # Skills extend Claude's capabilities
+│   └── [name]/
+│       ├── SKILL.md
+│       └── manifest.yaml
+├── commands/         # Slash commands for quick actions
+│   └── [name]/
+│       └── command.md
+├── agents/           # Specialized agents for complex tasks
+│   └── [name]/
+│       └── agent.md
+└── components/       # Reusable code components
+    └── [name]/
+        └── README.md
+```
+
+The `catalog.json` at the root aggregates all items and powers the [Skills Marketplace](https://web.leadgenjay.com/skills). It is regenerated automatically by GitHub Actions on every push.
+
+<Note>
+  The [Skills Marketplace](https://web.leadgenjay.com/skills) is the easiest way to browse, search, and build your stack. You can filter by category, read descriptions, and copy the install command for any item directly from the site.
+</Note>

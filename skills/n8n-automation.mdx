@@ -1,0 +1,518 @@
+---
+title: "n8n automation"
+description: "Eight LGJ-exclusive skills covering every layer of n8n workflow development: JavaScript and Python code nodes, expression syntax, workflow architecture, node configuration, MCP tool usage, validation, and safety protocols."
+---
+
+All eight n8n skills carry the `lgj-exclusive` tag — they encode production patterns from real Lead Gen Jay workflows and are opinionated about best practices. They work together as a system, with `LGJ-n8n-workflow-patterns` providing architecture, `LGJ-n8n-code-javascript` handling logic, and `LGJ-n8n-validation-expert` catching errors before deployment.
+
+## Skills in this category
+
+| Skill | Concern |
+|-------|---------|
+| `LGJ-n8n-code-javascript` | JavaScript in Code nodes — syntax, data access, HTTP, DateTime |
+| `LGJ-n8n-code-python` | Python in Code nodes — standard library, v2 breaking changes |
+| `LGJ-n8n-expression-syntax` | `{{ }}` expressions, `$json`/`$node` variables, common mistakes |
+| `LGJ-n8n-workflow-patterns` | Architectural patterns — webhook, API, database, AI agent, scheduled |
+| `LGJ-n8n-node-configuration` | Operation-aware configuration, property dependencies, critical gotchas |
+| `LGJ-n8n-mcp-tools-expert` | n8n-mcp tool usage — search, create, validate, partial updates |
+| `LGJ-n8n-validation-expert` | Error catalog, false positives, auto-sanitization, progressive validation |
+| `LGJ-n8n-safety` | Confirmation workflows, pre-operation checklists, error handler patterns |
+
+---
+
+## Code nodes
+
+<Tabs>
+  <Tab title="JavaScript">
+
+### LGJ-n8n-code-javascript
+
+**Version:** 2.0 | **Composes well with:** `LGJ-n8n-expression-syntax`, `LGJ-n8n-node-configuration`, `LGJ-n8n-workflow-patterns`, `LGJ-n8n-validation-expert`
+
+The most important n8n skill. Code nodes are where complex business logic lives, and this skill covers every aspect of writing correct, production-ready JavaScript inside them.
+
+#### The one template to know
+
+```javascript
+// Basic Code node template — "Run Once for All Items" mode
+const items = $input.all();
+
+const processed = items.map(item => ({
+  json: {
+    ...item.json,
+    processed: true,
+    timestamp: new Date().toISOString()
+  }
+}));
+
+return processed;
+```
+
+#### Mode selection
+
+| Mode | When to use |
+|------|-------------|
+| **Run Once for All Items** (default) | 95% of cases. Aggregation, filtering, batch processing, transformations. |
+| **Run Once for Each Item** | When each item needs independent API calls or per-item error handling. |
+
+**Return format differs by mode:**
+
+```javascript
+// All Items mode — return an array
+return [{ json: { result: 'value' } }];
+
+// Each Item mode — return a single object
+return { json: { result: 'value' } };
+```
+
+#### n8n v2 breaking change: `.item` accessor hang
+
+<Warning>
+In n8n v2, using `$('NodeName').item.json` inside a Code node running in **"Run Once for All Items" mode** causes the node to hang forever — no output, no error, execution stuck on "running."
+</Warning>
+
+```javascript
+// Broken in n8n v2 — hangs silently in "All Items" mode
+const raw = $('Mailbox Naming').item.json.output;
+
+// Fixed — use .first() or $input.all()[0]
+const raw = $('Mailbox Naming').first().json.output;
+// or
+const raw = $input.all()[0].json.output;
+```
+
+Note: `.item` in expression fields outside Code nodes still works — n8n resolves those per-item automatically. Only Code nodes in "All Items" mode are affected.
+
+#### Data access patterns
+
+```javascript
+// Pattern 1: $input.all() — most common
+const allItems = $input.all();
+const valid = allItems.filter(item => item.json.status === 'active');
+
+// Pattern 2: $input.first() — single object
+const firstItem = $input.first();
+const data = firstItem.json;
+
+// Pattern 3: Webhook data (CRITICAL — data is under .body)
+// Wrong:
+const email = $json.email;
+// Correct:
+const email = $json.body.email;
+
+// Pattern 4: Reference another node
+const webhookData = $node["Webhook"].json;
+```
+
+#### Return format
+
+```javascript
+// Single result
+return [{ json: { field1: value1, field2: value2 } }];
+
+// Multiple results
+return [
+  { json: { id: 1, data: 'first' } },
+  { json: { id: 2, data: 'second' } }
+];
+
+// Transformed array
+return $input.all()
+  .filter(item => item.json.valid)
+  .map(item => ({ json: { id: item.json.id, processed: true } }));
+
+// Empty result
+return [];
+```
+
+#### Built-in helpers
+
+```javascript
+// HTTP requests
+const response = await $helpers.httpRequest({
+  method: 'GET',
+  url: 'https://api.example.com/data',
+  headers: { 'Authorization': 'Bearer token' }
+});
+
+// DateTime (Luxon)
+const now = DateTime.now();
+const formatted = now.toFormat('yyyy-MM-dd');
+const tomorrow = now.plus({ days: 1 });
+
+// JMESPath queries
+const adults = $jmespath(data, 'users[?age >= `18`]');
+const names = $jmespath(data, 'users[*].name');
+```
+
+#### Common production patterns
+
+```javascript
+// Aggregation
+const items = $input.all();
+const total = items.reduce((sum, item) => sum + (item.json.amount || 0), 0);
+return [{ json: { total, count: items.length, average: total / items.length } }];
+
+// Data enrichment with safe access
+return $input.all().map(item => {
+  const data = item.json;
+  const nameParts = (data.name || '').split(' ');
+  return {
+    json: {
+      first_name: nameParts[0] || '',
+      last_name: nameParts.slice(1).join(' '),
+      email: data?.user?.email || 'no-email@example.com',
+    }
+  };
+});
+
+// Filtering with regex
+const pattern = /\b([A-Z]{2,5})\b/g;
+const matches = {};
+for (const item of $input.all()) {
+  const found = (item.json.text || '').match(pattern);
+  if (found) found.forEach(m => { matches[m] = (matches[m] || 0) + 1; });
+}
+return [{ json: { matches } }];
+```
+
+  </Tab>
+  <Tab title="Python">
+
+### LGJ-n8n-code-python
+
+**Version:** 2.0 | **Composes well with:** `LGJ-n8n-code-javascript`, `LGJ-n8n-node-configuration`, `LGJ-n8n-workflow-patterns`
+
+Python Code nodes use a parallel syntax to JavaScript. Key differences:
+
+- Variables use underscore prefix: `_input`, `_json`, `_node`
+- Only the Python standard library is available — no `requests`, `pandas`, or third-party packages
+- The v2 `.item` accessor hang applies equally to Python nodes
+
+Use Python when your team is more comfortable with it for data processing tasks, or when using standard library modules like `json`, `datetime`, `re`, or `csv` that map cleanly to the task.
+
+  </Tab>
+</Tabs>
+
+---
+
+## Workflow patterns
+
+### LGJ-n8n-workflow-patterns
+
+**Version:** 2.0 | **Composes well with:** `LGJ-n8n-mcp-tools-expert`, `LGJ-n8n-node-configuration`, `LGJ-n8n-code-javascript`, `LGJ-n8n-validation-expert`
+
+Five core patterns cover 90%+ of workflow use cases. Choose by what initiates the workflow and what it does with the data.
+
+<AccordionGroup>
+  <Accordion title="Webhook processing (most common — 35% of workflows)">
+    **Use when:** Receiving data from external systems — Stripe payment events, form submissions, Slack commands, GitHub webhooks.
+
+    **Pattern:** Webhook → Validate → Transform → Respond/Notify
+
+    ```
+    1. Webhook (path: "form-submit", POST)
+    2. Set (map form fields — remember: data is under $json.body)
+    3. Slack (post message to #notifications)
+    ```
+
+    **Critical gotcha:** Webhook payload is always under `$json.body`:
+    ```javascript
+    // Wrong
+    {{ $json.email }}
+    // Correct
+    {{ $json.body.email }}
+    ```
+  </Accordion>
+  <Accordion title="HTTP API integration">
+    **Use when:** Fetching from REST APIs, syncing with third-party services, building data pipelines.
+
+    **Pattern:** Trigger → HTTP Request → Transform → Action → Error Handler
+
+    ```
+    1. Manual Trigger
+    2. HTTP Request (GET /api/users)
+    3. Split In Batches (100 at a time)
+    4. Set (transform user data)
+    5. Postgres (upsert users)
+    6. Loop (back to step 3 until done)
+    ```
+
+    **Retry configuration for unreliable endpoints:**
+    ```json
+    {
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+    ```
+  </Accordion>
+  <Accordion title="Database operations">
+    **Use when:** Syncing between databases, ETL workflows, scheduled data maintenance.
+
+    **Pattern:** Schedule → Query → Transform → Write → Verify
+
+    ```
+    1. Schedule (every 15 minutes)
+    2. Postgres (query new records)
+    3. IF (check if records exist)
+    4. MySQL (insert records)
+    5. Postgres (update sync timestamp)
+    ```
+
+    **Gotcha:** If you rename columns in Google Sheets, nodes silently break at runtime. Re-fetch column mappings after any sheet structure changes.
+  </Accordion>
+  <Accordion title="AI agent workflow">
+    **Use when:** Building conversational AI, multi-step reasoning tasks, AI with tool access.
+
+    **Pattern:** Trigger → AI Agent (Model + Tools + Memory) → Output
+
+    ```
+    1. Webhook (receive chat message)
+    2. AI Agent
+       ├─ OpenAI Chat Model (ai_languageModel)
+       ├─ HTTP Request Tool (ai_tool)
+       ├─ Database Tool (ai_tool)
+       └─ Window Buffer Memory (ai_memory)
+    3. Webhook Response (send AI reply)
+    ```
+  </Accordion>
+  <Accordion title="Scheduled tasks (28% of workflows)">
+    **Use when:** Recurring reports, periodic data fetching, maintenance tasks.
+
+    **Pattern:** Schedule → Fetch → Process → Deliver → Log
+
+    ```
+    1. Schedule (daily at 9 AM)
+    2. HTTP Request (fetch analytics)
+    3. Code (aggregate data)
+    4. Email (send formatted report)
+    5. Error Trigger → Slack (notify on failure)
+    ```
+
+    **Error handler rate limit fix:** Add a Wait node (1–2 seconds) before Send Email nodes in error handler workflows to avoid rate limit collisions when multiple executions fail simultaneously.
+  </Accordion>
+</AccordionGroup>
+
+### Workflow creation checklist
+
+Before activating any workflow, verify:
+
+- [ ] Pattern identified and architectural structure planned
+- [ ] Each node validated with `validate_node_operation`
+- [ ] Complete workflow validated with `validate_workflow`
+- [ ] Error handling configured on all critical paths
+- [ ] Tested with sample data covering edge cases (empty data, null fields)
+- [ ] Activation done manually in n8n UI — the API/MCP cannot activate workflows
+
+---
+
+## Validation & expression syntax
+
+<Tabs>
+  <Tab title="Validation">
+
+### LGJ-n8n-validation-expert
+
+**Version:** 2.0 | **Composes well with:** `LGJ-n8n-node-configuration`, `LGJ-n8n-mcp-tools-expert`, `LGJ-n8n-expression-syntax`
+
+Validation in n8n is always iterative. Expect 2–3 fix cycles per node — this is normal, not a sign something is wrong.
+
+#### Validation profiles
+
+| Profile | When to use |
+|---------|-------------|
+| `minimal` | Quick checks during active editing |
+| `runtime` | **Recommended.** Pre-deployment validation. |
+| `ai-friendly` | AI-generated configs — reduces false positives |
+| `strict` | Critical production workflows |
+
+#### The validation loop
+
+```javascript
+// Typical iteration cycle:
+
+// Iteration 1 — validate
+validate_node_operation({ nodeType: "nodes-base.slack", config, profile: "runtime" })
+// → Error: Missing "channel"
+
+// Fix:
+config.channel = "#general";
+
+// Iteration 2 — validate again
+validate_node_operation({ nodeType: "nodes-base.slack", config, profile: "runtime" })
+// → Error: Missing "text"
+
+// Fix and validate one more time — usually valid by iteration 3
+```
+
+#### Error types
+
+| Type | Meaning | How to fix |
+|------|---------|-----------|
+| `missing_required` | Required field not provided | Use `get_node_essentials` to see required fields |
+| `invalid_value` | Value outside allowed options | Check error for allowed values |
+| `type_mismatch` | Wrong data type | Convert to correct type (`"100"` → `100`) |
+| `invalid_expression` | Bad `{{ }}` syntax | Wrap in `={{ }}` — e.g., `"={{$json.name}}"` |
+| `invalid_reference` | Referenced node doesn't exist | Check spelling of node name |
+
+#### Auto-sanitization
+
+The system automatically fixes operator structure issues on every workflow save:
+
+- **Binary operators** (equals, contains, greaterThan): removes incorrect `singleValue` property
+- **Unary operators** (isEmpty, isNotEmpty, true, false): adds `singleValue: true`
+- **IF/Switch metadata**: adds complete `conditions.options` for v2.2+/v3.2+
+
+Do not manually fix these — let auto-sanitization handle them.
+
+#### Recovery strategies
+
+```javascript
+// Clean stale connections (node not found errors)
+n8n_update_partial_workflow({
+  id: "workflow-id",
+  operations: [{ type: "cleanStaleConnections" }]
+})
+
+// Preview auto-fixes before applying
+n8n_autofix_workflow({ id: "workflow-id", applyFixes: false })
+
+// Apply auto-fixes
+n8n_autofix_workflow({ id: "workflow-id", applyFixes: true })
+```
+
+  </Tab>
+  <Tab title="Expression syntax">
+
+### LGJ-n8n-expression-syntax
+
+**Version:** 1.0 | **Composes well with:** `LGJ-n8n-code-javascript`, `LGJ-n8n-node-configuration`, `LGJ-n8n-validation-expert`
+
+Expressions use `{{ }}` syntax in node configuration fields. They are different from Code node JavaScript — do not mix the two.
+
+#### Common expression patterns
+
+```javascript
+// Access current item
+{{ $json.fieldName }}
+
+// Webhook payload (always under .body)
+{{ $json.body.email }}
+
+// Reference another node
+{{ $node["HTTP Request"].json.data }}
+
+// Conditional expression
+{{ $json.status === 'active' ? 'Yes' : 'No' }}
+
+// String concatenation
+{{ $json.firstName + ' ' + $json.lastName }}
+```
+
+#### Common mistakes
+
+```javascript
+// Using expression syntax inside a Code node (wrong)
+const value = "{{ $json.field }}";
+
+// Use JavaScript directly in Code nodes
+const value = $input.first().json.field;
+// or
+const value = `${$json.field}`;
+```
+
+  </Tab>
+</Tabs>
+
+---
+
+## Node configuration & MCP tools
+
+<Tabs>
+  <Tab title="Node configuration">
+
+### LGJ-n8n-node-configuration
+
+**Version:** 2.0 | **Composes well with:** `LGJ-n8n-mcp-tools-expert`, `LGJ-n8n-validation-expert`, `LGJ-n8n-expression-syntax`
+
+Node configuration is operation-aware — the required fields change depending on which `operation` is selected. This skill covers the property dependency chains and critical gotchas for the most-used nodes.
+
+Critical nodes with known gotchas:
+
+- **Think Tool** — requires specific parameter structure for AI reasoning chains
+- **Wait** — resume webhook URL must be properly configured
+- **Data Table** — schema and column type dependencies
+- **PostgreSQL** — parameter binding format differs between query modes
+
+For the full dependency reference, the skill bundles `DEPENDENCIES.md` and `OPERATION_PATTERNS.md`.
+
+  </Tab>
+  <Tab title="MCP tools">
+
+### LGJ-n8n-mcp-tools-expert
+
+**Version:** 2.0 | **Composes well with:** `LGJ-n8n-node-configuration`, `LGJ-n8n-validation-expert`, `LGJ-n8n-workflow-patterns`
+
+The MCP tools expert covers the `n8n-mcp` toolset — the programmatic interface for searching nodes, creating and updating workflows, and running validation without leaving Claude's session.
+
+Key operations:
+
+```javascript
+// Find nodes by capability
+search_nodes({ query: "send email" })
+
+// Get required fields for a node
+get_node_essentials("nodes-base.slack")
+
+// Create a workflow
+n8n_create_workflow({ name: "Daily Report", nodes: [...], connections: {...} })
+
+// Partial update (safer than full replace)
+n8n_update_partial_workflow({ id: "workflow-id", operations: [...] })
+
+// Validate before activation
+validate_node_operation({ nodeType: "nodes-base.slack", config: {...}, profile: "runtime" })
+validate_workflow({ workflow: {...} })
+```
+
+The skill bundles `SEARCH_GUIDE.md`, `WORKFLOW_GUIDE.md`, and `VALIDATION_GUIDE.md` for detailed reference.
+
+  </Tab>
+  <Tab title="Safety">
+
+### LGJ-n8n-safety
+
+**Version:** 2.0 | **Composes well with:** `LGJ-n8n-mcp-tools-expert`, `LGJ-n8n-validation-expert`
+
+Safety protocols for workflow modifications. This skill provides:
+
+- Confirmation workflows before any destructive operation
+- Pre-operation checklists for modifying production workflows
+- Execution retention settings (how long to keep execution history)
+- GHL OAuth workarounds for GoHighLevel credential refresh
+- Error handler best practices — including the rate limit Wait node pattern
+
+Use this skill when modifying workflows that are already in production or that touch customer-facing processes.
+
+  </Tab>
+</Tabs>
+
+---
+
+## Recommended skill combinations
+
+<AccordionGroup>
+  <Accordion title="Building a new workflow from scratch">
+    Load `LGJ-n8n-workflow-patterns` to choose your pattern, `LGJ-n8n-node-configuration` for node setup, `LGJ-n8n-code-javascript` if you need Code nodes, and `LGJ-n8n-validation-expert` before activating.
+  </Accordion>
+  <Accordion title="Debugging a broken workflow">
+    Load `LGJ-n8n-validation-expert` first to interpret error messages, `LGJ-n8n-expression-syntax` if expressions are involved, and `LGJ-n8n-mcp-tools-expert` to apply fixes programmatically.
+  </Accordion>
+  <Accordion title="Writing complex Code node logic">
+    Load `LGJ-n8n-code-javascript` for syntax and patterns, `LGJ-n8n-expression-syntax` to understand the boundary between expressions and code, and `LGJ-n8n-validation-expert` to validate the node after writing.
+  </Accordion>
+  <Accordion title="Modifying a production workflow">
+    Load `LGJ-n8n-safety` first — always. Then `LGJ-n8n-mcp-tools-expert` for partial updates, and `LGJ-n8n-validation-expert` to validate before reactivating.
+  </Accordion>
+</AccordionGroup>

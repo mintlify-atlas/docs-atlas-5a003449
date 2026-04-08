@@ -1,0 +1,87 @@
+{
+  "projectType": "general",
+  "projectName": "Claude Skills",
+  "projectDescription": "A curated collection of skills, slash commands, and agents that extend Claude Code's capabilities for frontend development, n8n automation, design, copywriting, and testing.",
+  "theme": "palm",
+  "primaryColor": "#dc7454",
+  "lightColor": null,
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "how-it-works"
+            ]
+          },
+          {
+            "group": "Skills",
+            "pages": [
+              "skills/overview",
+              "skills/frontend-development",
+              "skills/n8n-automation",
+              "skills/design-animation",
+              "skills/copywriting-marketing",
+              "skills/testing-quality"
+            ]
+          },
+          {
+            "group": "Commands & Agents",
+            "pages": [
+              "commands/overview",
+              "commands/commit",
+              "commands/pr",
+              "commands/ship",
+              "agents/code-reviewer"
+            ]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "components/illustrations"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Contributing",
+        "groups": [
+          {
+            "group": "Contributing",
+            "pages": [
+              "contributing/guide",
+              "contributing/manifest-schema",
+              "contributing/categories"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "35+ skills covering frontend, n8n automation, design, copywriting, and testing",
+    "Slash commands for git workflows (commit, PR, ship)",
+    "Specialized agents like the code reviewer with confidence scoring",
+    "SVG illustration component library with 27 components and 30 brand logos",
+    "One-liner install via curl from the Skills Marketplace",
+    "composesWell metadata for stacking compatible skills",
+    "n8n workflow automation skills with JavaScript and Python code node guides",
+    "Quality enforcement via the Taste skill to eliminate generic AI aesthetics"
+  ],
+  "publicApiSurface": [
+    "skills/ — Skill instruction files (SKILL.md + manifest.yaml)",
+    "commands/commit — /commit slash command",
+    "commands/pr — /pr slash command",
+    "commands/ship — /ship slash command",
+    "agents/code-reviewer — Code review agent",
+    "components/illustrations — React SVG illustration components",
+    "catalog.json — Machine-readable catalog of all items",
+    "scripts/generate-catalog.js — Catalog generation script",
+    "manifest.yaml schema — name, description, categories, tags, icon, version, composesWell"
+  ]
+}

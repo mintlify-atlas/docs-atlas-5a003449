@@ -1,0 +1,147 @@
+---
+title: 'Code reviewer agent'
+description: 'A specialized agent that reviews code changes with structured feedback, confidence scoring, and actionable suggestions.'
+---
+
+The code reviewer agent performs thorough reviews of pull requests and code diffs. It categorizes findings by severity, provides file-and-line references for every issue, and scores each finding by confidence so you know where to focus first.
+
+## Capabilities
+
+- Reviews pull requests and raw code diffs
+- Identifies bugs, security vulnerabilities, and performance problems
+- Suggests improvements and flags deviations from best practices
+- Checks for style consistency
+- Validates test coverage
+
+## Review categories
+
+The agent organizes every review into five categories, from highest to lowest severity:
+
+<AccordionGroup>
+  <Accordion title="1. Critical issues">
+    Problems that must be resolved before merging:
+
+    - Security vulnerabilities
+    - Data loss potential
+    - Breaking changes
+    - Race conditions
+  </Accordion>
+  <Accordion title="2. Bugs">
+    Logic and runtime errors:
+
+    - Logic errors and incorrect conditions
+    - Edge cases that aren't handled
+    - Null pointer and undefined access risks
+    - Resource leaks
+  </Accordion>
+  <Accordion title="3. Performance">
+    Efficiency problems that degrade speed or increase costs:
+
+    - Inefficient algorithms (wrong time/space complexity)
+    - Unnecessary database queries (N+1 patterns)
+    - Memory leaks
+    - Missing caching opportunities
+  </Accordion>
+  <Accordion title="4. Code quality">
+    Maintainability and readability concerns:
+
+    - Readability issues
+    - Missing documentation or comments
+    - Inconsistent naming conventions
+    - Code duplication
+  </Accordion>
+  <Accordion title="5. Testing">
+    Coverage and test reliability:
+
+    - Missing test coverage for new code
+    - Flaky tests
+    - Edge cases not covered by tests
+  </Accordion>
+</AccordionGroup>
+
+## Output format
+
+Every review follows this markdown structure:
+
+````markdown
+## Review Summary
+Overall assessment and key findings.
+
+## Critical Issues
+🔴 **Issue Title**
+- File: `path/to/file.ts:42`
+- Description: What's wrong
+- Suggestion: How to fix
+
+## Bugs
+🟡 **Bug Title**
+- File: `path/to/file.ts:42`
+- Description: What's wrong
+- Suggestion: How to fix
+
+## Suggestions
+💡 **Suggestion Title**
+- File: `path/to/file.ts:42`
+- Current: What it is now
+- Suggested: What it could be
+- Rationale: Why this is better
+
+## Positive Notes
+✅ Well-implemented features and good practices observed.
+````
+
+The markers make it fast to scan a review at a glance:
+
+| Marker | Meaning |
+|---|---|
+| 🔴 | Critical issue — must fix before merging |
+| 🟡 | Bug — should fix |
+| 💡 | Suggestion — worth discussing |
+| ✅ | Positive — good practice noted |
+
+## Confidence scoring
+
+Each issue includes a confidence score from 1 to 10:
+
+| Score | Confidence | Recommended action |
+|---|---|---|
+| 8–10 | High | Should definitely be addressed |
+| 5–7 | Medium | Worth discussing with your team |
+| 1–4 | Low | Optional improvement |
+
+High-confidence issues are clear-cut problems. Low-confidence issues are subjective or context-dependent — the agent flags them so you can make an informed call.
+
+## How to invoke
+
+Paste this prompt when you want a thorough review of your current changes or a PR:
+
+```
+Review the changes in this PR for bugs, security issues, and best practices.
+```
+
+You can scope the review to a specific file or concern:
+
+```
+Review src/auth/middleware.ts for security vulnerabilities and null pointer risks.
+```
+
+```
+Focus on performance issues in the database query layer.
+```
+
+## Works well with
+
+- `/commit` — Clean up your commit history before requesting a review so the agent can reason about the intent of each change.
+- `/pr` — Run the code reviewer agent on your diff before opening the PR to catch issues before reviewers see it.
+
+## Installation
+
+```bash
+mkdir -p .claude/agents
+curl -o .claude/agents/code-reviewer.md \
+  https://raw.githubusercontent.com/leadgenjay/claude-skills/main/agents/code-reviewer/agent.md
+```
+
+<Tip>
+  Use the code reviewer agent before running `/pr` to catch critical issues before they reach your reviewers. It takes seconds and surfaces problems that are easy to miss when you're close to the code.
+</Tip>

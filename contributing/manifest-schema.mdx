@@ -1,0 +1,158 @@
+---
+title: "Manifest schema"
+description: "Full reference for manifest.yaml fields used in skills, commands, agents, and components."
+---
+
+Every item in the Claude Skills repository can include a `manifest.yaml` file. The manifest is read by `scripts/generate-catalog.js` to populate `catalog.json`, which powers the marketplace UI — search, filtering, card display, and the "composes well with" recommendations.
+
+The manifest is optional but strongly recommended. Without it, your skill won't appear correctly in the marketplace and won't be discoverable by category or tag.
+
+## Fields
+
+<ParamField body="name" type="string" required>
+  The display name shown in marketplace cards and search results. This can differ from the directory name — use title case for multi-word names.
+
+  ```yaml
+  name: Senior Frontend
+  ```
+</ParamField>
+
+<ParamField body="description" type="string" required>
+  A one-to-two sentence description shown beneath the name in marketplace cards. Write for the user who hasn't heard of this skill — what does it do, and when should they install it?
+
+  ```yaml
+  description: Comprehensive frontend development skill for building modern, performant
+    web applications with React, Next.js, TypeScript, and Tailwind CSS.
+  ```
+</ParamField>
+
+<ParamField body="categories" type="string[]" required>
+  An array of category identifiers. Categories control which filter group a skill appears under in the marketplace. Use existing category names from the [categories reference](/contributing/categories) — unlisted names are ignored by the filter UI.
+
+  ```yaml
+  categories: [frontend, development]
+  ```
+
+  Or block-style YAML:
+
+  ```yaml
+  categories:
+    - frontend
+    - development
+  ```
+</ParamField>
+
+<ParamField body="tags" type="string[]">
+  More specific labels than categories. Tags are used for full-text filtering and help users find skills through keyword search. Use lowercase kebab-case.
+
+  ```yaml
+  tags: [react, nextjs, typescript, tailwind, performance]
+  ```
+</ParamField>
+
+<ParamField body="icon" type="string">
+  A [Lucide icon](https://lucide.dev/icons/) name displayed on the marketplace card. Use PascalCase matching the Lucide export name exactly.
+
+  ```yaml
+  icon: Sparkles
+  ```
+
+  Common values: `Palette`, `Code`, `Layout`, `Lightbulb`, `Shield`, `Wrench`, `Target`, `Film`, `GitBranch`, `Image`.
+</ParamField>
+
+<ParamField body="version" type="string">
+  A version string for this skill. Use `"major.minor"` format without a `v` prefix. Increment when you make meaningful changes to the skill's behavior.
+
+  ```yaml
+  version: "2.0"
+  ```
+
+  <Note>Wrap version numbers in quotes — bare `1.0` is parsed as a float by YAML, which may cause unexpected behavior.</Note>
+</ParamField>
+
+<ParamField body="composesWell" type="string[]">
+  An array of skill IDs (the directory name, not the display name) that work well alongside this skill. This populates the "Composes well with" section on the marketplace card and helps users build effective skill stacks.
+
+  ```yaml
+  composesWell:
+    - frontend-design
+    - animation-designer
+  ```
+
+  IDs must match actual directory names in `skills/`, `commands/`, or `agents/`. Invalid IDs are silently ignored.
+</ParamField>
+
+## Complete examples
+
+<Tabs>
+  <Tab title="Skill (block YAML)">
+    From `skills/brainstorming/manifest.yaml`:
+
+    ```yaml
+    name: brainstorming
+    description: Turn ideas into fully formed designs through collaborative dialogue.
+      Asks questions one at a time, explores alternatives, and presents designs
+      incrementally.
+    categories:
+      - planning
+      - design
+    tags:
+      - ideation
+      - design-thinking
+      - requirements
+      - collaboration
+    icon: Lightbulb
+    version: "1.0"
+    ```
+  </Tab>
+  <Tab title="Skill (inline YAML)">
+    From `skills/senior-frontend/manifest.yaml`:
+
+    ```yaml
+    name: Senior Frontend
+    description: "Comprehensive frontend development skill for building modern,
+      performant web applications with React, Next.js, TypeScript, and Tailwind CSS.
+      Includes component scaffolding, bundle analysis, performance optimization, and
+      frontend best practices."
+    categories: [frontend, development]
+    tags: [react, nextjs, typescript, tailwind, performance, components, bundle-analysis]
+    icon: Layout
+    version: "1.0"
+    composesWell: [frontend-design, taste]
+    ```
+  </Tab>
+  <Tab title="Component">
+    From `components/illustrations/manifest.yaml`:
+
+    ```yaml
+    name: illustrations
+    description: 27 SVG illustration components + 30 brand logos + shared primitives
+      for landing pages. Flat floating-UI style with Cards, Badges, N8n nodes,
+      Bezier connectors, and more.
+    categories:
+      - design
+      - illustration
+      - lgj-exclusive
+    tags:
+      - svg
+      - react
+      - illustrations
+      - logos
+      - brand-icons
+      - landing-pages
+      - components
+    icon: Image
+    version: "1.0"
+    composesWell:
+      - LGJ-graphics
+      - frontend-design
+      - animation-designer
+    ```
+  </Tab>
+</Tabs>
+
+## How `catalog.json` is generated
+
+Running `node scripts/generate-catalog.js` walks the `skills/`, `commands/`, `agents/`, and `components/` directories, reads each `manifest.yaml`, and writes a unified `catalog.json` at the repository root. The catalog includes every manifest field plus the item's `id` (derived from the directory name), `type` (`skill`, `command`, `agent`, or `component`), `path`, and a `files` array listing all files in the directory.
+
+Do not edit `catalog.json` directly. Any manual changes are overwritten the next time the script runs.

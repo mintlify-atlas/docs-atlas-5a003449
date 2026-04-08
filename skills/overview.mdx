@@ -1,0 +1,56 @@
+---
+title: "Skills overview"
+description: "Instruction files that give Claude specialized, domain-specific knowledge for frontend development, n8n automation, design, copywriting, and testing."
+---
+
+Skills are instruction files that load additional context into Claude's session. When you activate a skill, Claude reads a curated set of rules, patterns, and reference material — giving it deep, domain-specific knowledge it wouldn't have otherwise. Think of them as prompt-level expertise packs that you install on demand.
+
+## How skills work
+
+Each skill lives in a directory under `skills/` and contains a `SKILL.md` file (plus optional reference files). You install a skill by copying that directory into your project's `.claude/skills/` folder. Claude then reads the skill automatically when it detects matching triggers, or you can reference it directly in your prompt.
+
+## Skill categories
+
+<CardGroup cols={2}>
+  <Card title="Frontend development" icon="layout" href="/skills/frontend-development">
+    3 skills covering React/Next.js scaffolding, visual design direction, and quality enforcement.
+  </Card>
+  <Card title="n8n automation" icon="git-branch" href="/skills/n8n-automation">
+    8 skills covering JavaScript/Python code nodes, expression syntax, workflow patterns, node configuration, MCP tools, validation, and safety protocols.
+  </Card>
+  <Card title="Design & animation" icon="palette" href="/skills/design-animation">
+    6 skills covering Framer Motion animations, motion design auditing, brand illustration systems, canvas design, AI image generation, and icon creation.
+  </Card>
+  <Card title="Copywriting & marketing" icon="pen" href="/skills/copywriting-marketing">
+    4 skills covering audience-aware copy using Eugene Schwartz's framework, Dan Kennedy's direct response principles, hero section design, landing page auditing, social proof, and conversion tracking.
+  </Card>
+  <Card title="Testing & quality" icon="monitor-check" href="/skills/testing-quality">
+    3 skills covering live Playwright browser testing, mobile viewport testing, and project workspace cleanup across 7 audit categories.
+  </Card>
+</CardGroup>
+
+## LGJ-exclusive skills
+
+Skills marked with the `lgj-exclusive` category are built specifically for the Lead Gen Jay production environment. They encode LGJ brand rules (Big Shoulders + Manrope fonts, `#ED0D51` pink + `#0144F8` blue accents, no gradients), internal infrastructure, and opinionated defaults tuned for conversion-focused marketing pages.
+
+You can still use them on other projects — just expect some defaults to reflect LGJ conventions that you may want to override.
+
+## Installation
+
+Install any skill by copying its directory into your project:
+
+```bash
+# Install a single skill
+curl -fsSL https://raw.githubusercontent.com/leadgenjay/claude-skills/main/skills/animation-designer/SKILL.md \
+  -o .claude/skills/animation-designer/SKILL.md
+
+# Or clone and copy
+git clone https://github.com/leadgenjay/claude-skills.git /tmp/claude-skills
+cp -r /tmp/claude-skills/skills/animation-designer .claude/skills/
+```
+
+Once the directory is in place, Claude picks it up automatically. No configuration file changes are required.
+
+<Note>
+Skills with multiple reference files (such as `LGJ-n8n-code-javascript`) include supplementary Markdown files alongside `SKILL.md`. Copy the entire skill directory, not just `SKILL.md`, so all reference material is available.
+</Note>

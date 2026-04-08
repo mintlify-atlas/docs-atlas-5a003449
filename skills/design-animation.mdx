@@ -1,0 +1,272 @@
+---
+title: "Design & animation"
+description: "Six skills for motion design, brand illustration systems, canvas-based graphics, AI image generation, and icon creation."
+---
+
+The design and animation skills span from interactive Framer Motion components to AI-generated brand images. Several are LGJ-exclusive, encoding the Lead Gen Jay visual identity. The open skills (`animation-designer`, `canvas-design`, `image-enhancer`) work on any project.
+
+## Skills in this category
+
+| Skill | LGJ exclusive | What it does |
+|-------|:---:|----------|
+| `animation-designer` | | Framer Motion animations — transitions, hover effects, scroll triggers, micro-interactions |
+| `design-motion-principles` | ✓ | Motion design auditor based on Emil Kowalski, Jakub Krehel, and Jhey Tompkins |
+| `motion-graphics` | ✓ | Business-focused motion — Lottie, Framer Motion, Remotion video generation |
+| `frontend-design` | | Creative direction for UI — see [Frontend development](/skills/frontend-development) |
+| `LGJ-graphics` | ✓ | Brand illustration system — flat SVG, 30 logos, Framer Motion, shared component library |
+| `canvas-design` | | PNG and PDF visual art — posters, infographics, social media graphics |
+| `brand-image-generator` | ✓ | fal.ai FLUX.1 prompts for brand-consistent hero images and marketing visuals |
+| `icon-set-creator` | ✓ | Cohesive icon sets for landing pages using fal.ai FLUX.1 |
+| `image-enhancer` | | Upscaling, sharpening, compression artifact removal |
+
+---
+
+## animation-designer
+
+**Version:** 1.0 | **Composes well with:** `frontend-design`, `react-performance`
+
+The `animation-designer` skill covers the full range of web animations using Framer Motion and CSS. It knows when to animate, how fast, and how to keep animations accessible.
+
+### Installation
+
+```bash
+npm install framer-motion
+```
+
+### Core animation patterns
+
+**Fade in on mount:**
+
+```typescript
+'use client'
+import { motion } from 'framer-motion'
+
+export function Card({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
+      className="p-6 bg-white rounded-lg"
+    >
+      {children}
+    </motion.div>
+  )
+}
+```
+
+**Staggered list:**
+
+```typescript
+'use client'
+import { motion } from 'framer-motion'
+
+const container = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1 }
+  }
+}
+
+const item = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0 }
+}
+
+export function List({ items }: { items: string[] }) {
+  return (
+    <motion.ul variants={container} initial="hidden" animate="show">
+      {items.map((text, i) => (
+        <motion.li key={i} variants={item}>{text}</motion.li>
+      ))}
+    </motion.ul>
+  )
+}
+```
+
+**Button with spring physics:**
+
+```typescript
+'use client'
+import { motion } from 'framer-motion'
+
+export function AnimatedButton({ children, onClick }: {
+  children: React.ReactNode
+  onClick: () => void
+}) {
+  return (
+    <motion.button
+      onClick={onClick}
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.95 }}
+      transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+      className="px-6 py-3 bg-blue-600 text-white rounded-lg"
+    >
+      {children}
+    </motion.button>
+  )
+}
+```
+
+**Card hover — lift with tinted shadow:**
+
+```typescript
+<motion.div
+  whileHover={{ y: -2, boxShadow: "0 8px 32px rgba(237,13,81,0.10)" }}
+  transition={{ duration: 0.2, ease: "easeOut" }}
+>
+  {/* card content */}
+</motion.div>
+```
+
+### Performance rules
+
+```typescript
+// Always animate transform and opacity — GPU accelerated
+<motion.div animate={{ x: 100, opacity: 0.5 }} />
+
+// Never animate layout properties — triggers reflow
+<motion.div animate={{ width: '100%', height: '200px' }} />
+```
+
+### Duration guidelines
+
+| Duration | Feel |
+|----------|------|
+| < 100ms | Abrupt — avoid |
+| 200–400ms | Sweet spot for most UI |
+| > 500ms | Sluggish — avoid unless cinematic intent |
+
+### Accessibility
+
+```typescript
+'use client'
+import { motion, useReducedMotion } from 'framer-motion'
+
+export function AccessibleAnimation({ children }) {
+  const shouldReduceMotion = useReducedMotion()
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: shouldReduceMotion ? 0 : 0.4 }}
+    >
+      {children}
+    </motion.div>
+  )
+}
+```
+
+### Spring physics reference
+
+```typescript
+// Standard — most transitions
+const spring = { type: "spring", stiffness: 300, damping: 30 }
+
+// Snappy — toggles and checkboxes
+const snappy = { type: "spring", stiffness: 400, damping: 30 }
+
+// Soft — modals and overlays
+const soft = { type: "spring", stiffness: 200, damping: 25 }
+```
+
+---
+
+## design-motion-principles
+
+**Version:** 1.0 | LGJ exclusive | **Composes well with:** `animation-designer`, `frontend-design`, `LGJ-graphics`, `motion-graphics`
+
+This skill is a motion design auditor. It reviews UI animations, transitions, and hover states against the principles of Emil Kowalski, Jakub Krehel, and Jhey Tompkins — three practitioners known for purposeful, physics-based motion.
+
+Use it after `animation-designer` adds motion to audit whether the choreography serves the interface or just adds noise. It provides specific recommendations: tighten this spring, remove this transition, replace this CSS animation with a Framer Motion variant.
+
+---
+
+## motion-graphics
+
+**Version:** 1.0 | LGJ exclusive | **Composes well with:** `animation-designer`, `design-motion-principles`, `LGJ-graphics`, `frontend-design`
+
+Business-focused motion graphics combining three tools:
+
+- **Lottie** — for lightweight, scalable vector animations embedded in pages
+- **Framer Motion** — for component-level micro-interactions and page choreography
+- **Remotion** — for generating video assets (explainer sequences, social media clips) programmatically in React
+
+The skill focuses on conversion-focused micro-interactions: progress indicators, form feedback, feature demo loops, and animated hero sections.
+
+---
+
+## LGJ-graphics (LGJ exclusive)
+
+**Version:** 1.0 | **Composes well with:** `animation-designer`, `frontend-design`, `design-motion-principles`, `motion-graphics`
+
+The LGJ brand illustration system. This skill encodes:
+
+- **Flat SVG style** — floating UI elements, layered cards, clean line work
+- **30 brand logos** — pre-built SVG components for tools like Clay, Apollo, Instantly, n8n, GoHighLevel, Stripe, and more
+- **Shared component library** — Cards, Badges, N8n nodes, Bezier connectors, and primitives
+- **Framer Motion animations** — standard entrance and hover animations matching the LGJ motion vocabulary
+- **Design tokens** — consistent spacing, color, and shadow values across all illustrations
+
+The companion `components/illustrations` package (listed separately in the catalog) ships 27 SVG illustration components built with this system, covering AI workflows, analytics dashboards, lead generation flows, sales pipelines, and social proof layouts.
+
+<Note>
+LGJ-graphics is tightly coupled to the LGJ brand. The flat-floating-UI style, pink/blue color palette, and Big Shoulders font are core to every illustration. Adapting it for a different brand requires overriding the design tokens.
+</Note>
+
+---
+
+## canvas-design
+
+**Version:** 1.0 | **Composes well with:** `brand-image-generator`, `icon-set-creator`, `LGJ-graphics`
+
+Canvas-design handles non-interactive visual output: posters, infographics, social media graphics, and marketing collateral exported as PNG or PDF. It applies design philosophy principles — typography hierarchy, color theory, compositional balance — to produce original static artwork rather than code-based UI.
+
+Use it when the output is a standalone image asset rather than an interactive component.
+
+---
+
+## brand-image-generator & icon-set-creator
+
+**Version:** 1.0 each | LGJ exclusive
+
+Both skills use fal.ai FLUX.1 to generate images with prompt templates tuned for brand consistency.
+
+**brand-image-generator** produces:
+- Hero images
+- Feature graphics
+- Testimonial photos
+- Marketing visuals
+
+**icon-set-creator** produces cohesive sets where every icon shares consistent style, color palette, stroke weight, and visual weight — so a set of 8 icons for a features section looks like a designed system, not a random collection.
+
+**Composes well with:** `frontend-design`, `hero-section-designer`
+
+---
+
+## Composing design skills
+
+<CardGroup cols={2}>
+  <Card title="Landing page with motion" icon="sparkles">
+    `frontend-design` → `animation-designer` → `design-motion-principles`
+
+    Set direction, add motion, audit for quality.
+  </Card>
+  <Card title="LGJ brand page" icon="palette">
+    `LGJ-graphics` → `animation-designer` → `motion-graphics`
+
+    Brand illustration system + component animations + video assets.
+  </Card>
+  <Card title="Marketing visuals" icon="image">
+    `brand-image-generator` → `icon-set-creator` → `canvas-design`
+
+    AI-generated hero images + matching icon set + static collateral.
+  </Card>
+  <Card title="Full audit" icon="zap">
+    `design-motion-principles` → `taste` (from frontend)
+
+    Motion audit + quality enforcement in one pass.
+  </Card>
+</CardGroup>

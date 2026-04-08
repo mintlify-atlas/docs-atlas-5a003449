@@ -1,0 +1,134 @@
+---
+title: "Contributing guide"
+description: "How to fork the repository, create a skill, command, or agent, and submit a pull request."
+---
+
+Contributions to Claude Skills are welcome. This guide walks you through the full process — from forking the repository to getting your PR merged.
+
+<Note>
+  `catalog.json` is auto-generated. Do not edit it by hand. Run `node scripts/generate-catalog.js` after adding or updating any `manifest.yaml` to regenerate it before opening a PR.
+</Note>
+
+## Repository structure
+
+```
+claude-skills/
+├── skills/           # Skills extend Claude's capabilities
+│   └── [name]/
+│       ├── SKILL.md
+│       └── manifest.yaml
+├── commands/         # Slash commands for quick actions
+│   └── [name]/
+│       └── command.md
+├── agents/           # Specialized agents for complex tasks
+│   └── [name]/
+│       └── agent.md
+├── components/       # Reusable React component libraries
+│   └── [name]/
+│       └── ...
+├── scripts/
+│   └── generate-catalog.js   # Regenerates catalog.json
+└── catalog.json      # Auto-generated — do not edit manually
+```
+
+**Skills** add domain knowledge or behavioral patterns to Claude Code. They live in `skills/[name]/SKILL.md` and Claude reads the file at the start of a session.
+
+**Commands** are slash commands that users invoke explicitly (e.g., `/commit`). They live in `commands/[name]/command.md`.
+
+**Agents** are specialized sub-agents for complex autonomous tasks. They live in `agents/[name]/agent.md`.
+
+## Contribution steps
+
+<Steps>
+  <Step title="Fork and clone the repository">
+    Fork [leadgenjay/claude-skills](https://github.com/leadgenjay/claude-skills) on GitHub, then clone your fork:
+
+    ```bash
+    git clone https://github.com/<your-username>/claude-skills.git
+    cd claude-skills
+    ```
+  </Step>
+  <Step title="Create your directory">
+    Create a new directory inside `skills/`, `commands/`, or `agents/` using a lowercase kebab-case name:
+
+    ```bash
+    mkdir skills/my-skill
+    ```
+
+    For a command:
+
+    ```bash
+    mkdir commands/my-command
+    ```
+  </Step>
+  <Step title="Write the content file">
+    **For a skill**, create `SKILL.md` with the instructions Claude should follow. Be specific — Claude reads this verbatim.
+
+    ```bash
+    touch skills/my-skill/SKILL.md
+    ```
+
+    **For a command**, create `command.md` describing how the command should behave when invoked.
+
+    **For an agent**, create `agent.md` with the agent's task scope, tools it may use, and output format.
+  </Step>
+  <Step title="Add a manifest.yaml">
+    A `manifest.yaml` is optional but strongly recommended. It populates your skill's card in the marketplace and enables discovery by category and tag.
+
+    ```yaml
+    name: my-skill
+    description: Short description shown in the marketplace card.
+    categories: [frontend, development]
+    tags: [react, typescript, components]
+    icon: Sparkles
+    version: "1.0"
+    composesWell: [frontend-design, senior-frontend]
+    ```
+
+    See the [manifest schema](/contributing/manifest-schema) for full field documentation.
+    See [categories reference](/contributing/categories) for valid category names.
+  </Step>
+  <Step title="Regenerate catalog.json">
+    After adding or updating `manifest.yaml`, regenerate the catalog:
+
+    ```bash
+    node scripts/generate-catalog.js
+    ```
+
+    Commit both your new files and the updated `catalog.json`.
+  </Step>
+  <Step title="Open a pull request">
+    Push your branch and open a PR against `main`:
+
+    ```bash
+    git checkout -b add-my-skill
+    git add skills/my-skill catalog.json
+    git commit -m "feat: add my-skill"
+    git push origin add-my-skill
+    ```
+
+    Then open a pull request on GitHub. Include a brief description of what your skill does and a representative example prompt that demonstrates it.
+  </Step>
+</Steps>
+
+## PR best practices
+
+- **One skill per PR.** Smaller PRs are faster to review.
+- **Test your skill before submitting.** Install it locally with the one-liner and verify Claude behaves as expected.
+- **Write a clear `description` in `manifest.yaml`.** This is the first thing users read in the marketplace.
+- **Use real category names.** Invalid categories won't appear in filtered search. Check the [categories reference](/contributing/categories).
+- **Don't edit `catalog.json` manually.** Always use `node scripts/generate-catalog.js` to regenerate it.
+- **Keep `SKILL.md` focused.** A skill that does one thing well is more useful than one that tries to cover everything.
+
+## Updating an existing skill
+
+Increment the `version` field in `manifest.yaml` when you make meaningful changes. Use `"1.0"`, `"1.1"`, `"2.0"` conventions — no `v` prefix.
+
+```yaml
+version: "2.0"   # correct
+version: "v2.0"  # incorrect
+```
+
+## License
+
+All contributions are released under the [MIT License](https://github.com/leadgenjay/claude-skills/blob/main/LICENSE). By submitting a PR you agree your contribution can be distributed under these terms.

@@ -1,0 +1,101 @@
+---
+title: '/pr'
+description: 'Open a pull request with a structured, well-written description generated from your commits.'
+---
+
+The `/pr` command compares your current branch against the base branch, generates a structured PR description from your commits and diff, and creates the pull request using the GitHub CLI.
+
+## What it does
+
+<Steps>
+  <Step title="Check branch state">
+    Identifies the current branch and base branch, then runs `git log base..HEAD` to list all commits that will be included in the PR.
+  </Step>
+  <Step title="Analyze all changes">
+    Runs `git diff base...HEAD` to see the full set of changes across every commit — not just the latest.
+  </Step>
+  <Step title="Generate the PR description">
+    Writes a title that clearly summarizes the work, then fills out a structured description covering what changed, why, and how to test it.
+  </Step>
+  <Step title="Push and create">
+    Pushes the branch to the remote if needed, then runs `gh pr create` with the generated title and description.
+  </Step>
+</Steps>
+
+## PR description template
+
+Every PR created by `/pr` follows this structure:
+
+```markdown
+## Summary
+Brief description of what this PR does and why.
+
+## Changes
+- List of key changes
+- Another change
+- And another
+
+## Testing
+- [ ] Step to test
+- [ ] Another step
+
+## Screenshots
+(if applicable)
+
+## Related Issues
+Closes #123
+```
+
+## Options
+
+| Option | Description |
+|---|---|
+| `--draft` | Create as a draft PR |
+| `--base <branch>` | Specify a base branch (default: `main`) |
+| `--reviewer <user>` | Request a review from a specific user |
+| `--label <label>` | Apply a label to the PR |
+
+## Usage examples
+
+```
+/pr
+```
+
+```
+/pr --draft
+```
+
+```
+/pr --base develop
+```
+
+```
+/pr --reviewer @teammate
+```
+
+## Works well with /commit
+
+Run `/commit` to build a clean, well-structured commit history before running `/pr`. The PR description will be far more accurate when the underlying commits are descriptive and scoped.
+
+```
+/commit    # Stage and commit your changes with a good message
+/pr        # Turn those commits into a PR
+```
+
+## Installation
+
+```bash
+mkdir -p .claude/commands
+curl -o .claude/commands/pr.md \
+  https://raw.githubusercontent.com/leadgenjay/claude-skills/main/commands/pr/command.md
+```
+
+Then invoke it in Claude Code:
+
+```
+/pr
+```
+
+<Note>
+  The GitHub CLI (`gh`) must be installed and authenticated for `/pr` to create the pull request. Run `gh auth login` if you haven't set it up yet.
+</Note>

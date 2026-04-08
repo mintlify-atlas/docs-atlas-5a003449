@@ -1,0 +1,73 @@
+---
+title: "Categories reference"
+description: "All valid category identifiers for manifest.yaml, with descriptions and example skills."
+---
+
+Categories are the primary way users filter the marketplace. When you write `categories` in your `manifest.yaml`, use the identifiers from this page exactly — unrecognized values are silently ignored by the filter UI.
+
+<Note>
+  A skill can belong to multiple categories. Use the most specific ones that apply; avoid assigning every category just for visibility.
+</Note>
+
+## Category table
+
+| Category | Description | Example skills |
+|----------|-------------|----------------|
+| `frontend` | Client-side UI development with React, Next.js, CSS, and browser APIs | `senior-frontend`, `frontend-design`, `animation-designer` |
+| `development` | General software development patterns, tooling, and code quality | `senior-frontend`, `LGJ-n8n-code-javascript` |
+| `design` | Visual design, UI/UX, illustration, and brand systems | `frontend-design`, `illustrations`, `canvas-design` |
+| `animation` | Motion design, transitions, and interactive animations | `animation-designer`, `design-motion-principles`, `motion-graphics` |
+| `n8n` | n8n workflow automation — nodes, expressions, code, and integrations | `LGJ-n8n-code-javascript`, `LGJ-n8n-workflow-patterns`, `LGJ-n8n-validation-expert` |
+| `operations` | Reliability, safety guardrails, and operational best practices | `LGJ-n8n-safety` |
+| `architecture` | System design, workflow structure, and architectural patterns | `LGJ-n8n-workflow-patterns` |
+| `planning` | Ideation, requirements gathering, and project planning | `brainstorming` |
+| `copywriting` | Marketing copy, direct response, and persuasive writing | `conversion-copywriting`, `dan-kennedy-copywriter`, `social-proof-builder` |
+| `marketing` | Demand generation, funnels, tracking, and campaign tooling | `landing-page-auditor`, `google-tracking`, `hyros-integration` |
+| `testing` | Automated testing, visual regression, and browser verification | `live-test`, `mobile-test` |
+| `mobile` | Mobile device testing, responsive design, and touch interactions | `mobile-test` |
+| `content` | Content creation, editing, and publishing workflows | `testimonial-edit` |
+| `video` | Video editing, social clips, and motion content | `testimonial-edit`, `motion-graphics` |
+| `git` | Git workflows, commit conventions, and version control | `commit`, `pr` |
+| `workflow` | Cross-cutting workflow automation and process orchestration | `commit`, `pr`, `ship` |
+| `deployment` | CI/CD, deployment pipelines, and release automation | `ship` |
+| `code-quality` | Code review, static analysis, and quality gates | `code-reviewer`, `cleanup` |
+| `images` | Image generation, enhancement, and optimization | `brand-image-generator`, `icon-set-creator`, `image-enhancer` |
+| `creative` | Open-ended creative work and artistic output | `canvas-design` |
+| `tracking` | Analytics instrumentation, conversion tracking, and attribution | `google-tracking`, `hyros-integration` |
+| `quality` | Quality enforcement layers and anti-pattern detection | `taste` |
+| `illustration` | SVG illustrations and visual component libraries | `illustrations`, `LGJ-graphics` |
+| `lgj-exclusive` | Skills built specifically for the Lead Gen Jay brand, stack, and workflows | `LGJ-graphics`, `illustrations`, `conversion-copywriting` |
+
+## Tags vs. categories
+
+Categories are broad groupings used for top-level filtering. Tags are more specific and serve full-text search and keyword matching.
+
+| | Categories | Tags |
+|-|-----------|------|
+| **Purpose** | Filter sidebar groupings | Keyword search and discovery |
+| **Granularity** | Broad (e.g., `frontend`) | Specific (e.g., `bundle-analysis`, `framer-motion`) |
+| **Format** | Must match the list above | Any lowercase kebab-case string |
+| **Count** | Typically 1–3 per skill | As many as are accurate |
+
+Good tags add information that isn't captured by the category. For a skill in `frontend`, useful tags might be `react`, `nextjs`, `typescript`, `tailwind` — not `frontend` again, which is already covered by the category.
+
+```yaml
+# Good — tags add specificity beyond the category
+categories: [frontend, development]
+tags: [react, nextjs, typescript, tailwind, performance, bundle-analysis]
+
+# Less useful — tags repeat the category
+categories: [frontend]
+tags: [frontend, ui, web]
+```
+
+## The `lgj-exclusive` category
+
+Skills tagged `lgj-exclusive` are built specifically for the Lead Gen Jay stack, brand, or business workflows. They may depend on internal services, proprietary design systems, or Lead Gen Jay-specific conventions that won't apply to arbitrary projects.
+
+You should use `lgj-exclusive` when:
+- The skill references Lead Gen Jay brand tokens, colors, or visual style (e.g., `illustrations`, `LGJ-graphics`)
+- The skill integrates with internal tools or APIs (e.g., `hyros-integration`, `google-tracking`)
+- The skill contains copy, tone, or strategic frameworks specific to Lead Gen Jay marketing (e.g., `conversion-copywriting`, `dan-kennedy-copywriter`)
+
+Do not use `lgj-exclusive` for general-purpose skills that happen to be authored by Lead Gen Jay.

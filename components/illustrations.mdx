@@ -1,0 +1,336 @@
+---
+title: "Illustrations"
+description: "27 SVG illustration components, 30 brand logos, and shared design primitives for landing pages and marketing sites."
+---
+
+A React SVG component library built for landing pages and marketing sites. Every component renders as a self-contained SVG using flat floating-UI style: white cards, solid fills, soft shadows, and vivid brand accents — no gradients. The font is Inter. Brand colors are pink `#ED0D51` and blue `#0144F8` against slate neutrals.
+
+## Installation
+
+<Tabs>
+  <Tab title="One-line install (recommended)">
+    ```bash
+    curl -sL 'https://web.leadgenjay.com/api/skills/install.sh?items=illustrations' | bash
+    ```
+
+    This installs:
+    - `./src/components/illustrations/` — all TSX components
+    - `./public/logos/` — 23 brand logo WebP images (7 additional logos are inline SVG)
+  </Tab>
+  <Tab title="Git clone">
+    ```bash
+    git clone https://github.com/leadgenjay/claude-skills.git /tmp/claude-skills
+    cp -r /tmp/claude-skills/components/illustrations/ ./src/components/illustrations/
+    rm -rf /tmp/claude-skills
+    ```
+  </Tab>
+</Tabs>
+
+### Dependencies
+
+- React 18+ with TypeScript
+- `cn()` utility from `clsx` + `tailwind-merge` (or just `clsx`)
+- Tailwind CSS for `className` usage on wrapper elements
+
+## Usage
+
+Import everything from the barrel export at `@/components/illustrations`:
+
+```tsx
+import {
+  AIChatInterface,
+  EmailInbox,
+  SalesPipeline,
+  ClaudeLogo,
+  ShadowDefs,
+  Card,
+  Badge,
+} from "@/components/illustrations";
+```
+
+All illustration components are self-contained SVGs. You must include `<ShadowDefs />` inside your `<svg>` root to enable the drop-shadow filters used by `Card`, `N8nNode`, `Badge`, and similar primitives.
+
+```tsx
+import { ShadowDefs, Card, Badge, AIChatInterface } from "@/components/illustrations";
+
+export function HeroIllustration() {
+  return (
+    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <ShadowDefs />
+      <AIChatInterface />
+    </svg>
+  );
+}
+```
+
+## Illustration components
+
+27 components organized across 7 categories.
+
+<AccordionGroup>
+  <Accordion title="AI & automation (5)">
+    | Component | File |
+    |-----------|------|
+    | `AIChatInterface` | `ai/ai-chat-interface.tsx` |
+    | `AICodeAssistant` | `ai/ai-code-assistant.tsx` |
+    | `AutomationPipeline` | `ai/automation-pipeline.tsx` |
+    | `BeforeAfter` | `ai/before-after.tsx` |
+    | `WorkflowDiagram` | `ai/workflow-diagram.tsx` |
+  </Accordion>
+  <Accordion title="Analytics (3)">
+    | Component | File |
+    |-----------|------|
+    | `ABTestResults` | `analytics/ab-test-results.tsx` |
+    | `ConversionFunnel` | `analytics/conversion-funnel.tsx` |
+    | `TrafficDashboard` | `analytics/traffic-dashboard.tsx` |
+  </Accordion>
+  <Accordion title="Code & n8n (4)">
+    | Component | File |
+    |-----------|------|
+    | `BrowserAppPreview` | `code/browser-app-preview.tsx` |
+    | `CodeTerminal` | `code/code-terminal.tsx` |
+    | `WebhookTrigger` | `code/webhook-trigger.tsx` |
+    | `WorkflowCanvas` | `code/workflow-canvas.tsx` |
+  </Accordion>
+  <Accordion title="Community (3)">
+    | Component | File |
+    |-----------|------|
+    | `CommunityFeed` | `community/community-feed.tsx` |
+    | `CourseModules` | `community/course-modules.tsx` |
+    | `Leaderboard` | `community/leaderboard.tsx` |
+  </Accordion>
+  <Accordion title="Lead gen & cold email (5)">
+    | Component | File |
+    |-----------|------|
+    | `DomainHealth` | `lead-gen/domain-health.tsx` |
+    | `EmailInbox` | `lead-gen/email-inbox.tsx` |
+    | `EmailSequence` | `lead-gen/email-sequence.tsx` |
+    | `LeadDatabase` | `lead-gen/lead-database.tsx` |
+    | `VerifiedLeadCard` | `lead-gen/verified-lead-card.tsx` |
+  </Accordion>
+  <Accordion title="Sales (3)">
+    | Component | File |
+    |-----------|------|
+    | `BookedMeetings` | `sales/booked-meetings.tsx` |
+    | `ROIDashboard` | `sales/roi-dashboard.tsx` |
+    | `SalesPipeline` | `sales/sales-pipeline.tsx` |
+  </Accordion>
+  <Accordion title="Social proof (4)">
+    | Component | File |
+    |-----------|------|
+    | `ReviewGrid` | `social-proof/review-grid.tsx` |
+    | `SocialProofBanner` | `social-proof/social-proof-banner.tsx` |
+    | `TestimonialCard` | `social-proof/testimonial-card.tsx` |
+    | `TrustBadges` | `social-proof/trust-badges.tsx` |
+  </Accordion>
+</AccordionGroup>
+
+## Brand logos
+
+30 logo components exported from `logos.tsx`. Logos sized at 24×24 with transform-based scaling via a `size` prop. Some logos render as inline SVG paths; others reference WebP images in `/public/logos/`.
+
+<Tabs>
+  <Tab title="AI & dev tools">
+    | Export | Source | Notes |
+    |--------|--------|-------|
+    | `ClaudeLogo` | `/logos/claude.webp` | WebP image |
+    | `OpenAILogo` | `/logos/openai.webp` | WebP image |
+    | `GitHubLogo` | Inline SVG | Color prop, default `#24292f` |
+    | `VSCodeLogo` | Inline SVG | Color prop, default `#007ACC` |
+    | `CursorLogo` | Inline SVG | Color prop, default `#000000` |
+    | `VercelLogo` | Inline SVG | Color prop, default `#000000` |
+    | `SupabaseLogo` | Inline SVG | Color prop, default `#3ECF8E` |
+  </Tab>
+  <Tab title="Automation & outreach">
+    | Export | Source | Notes |
+    |--------|--------|-------|
+    | `N8NLogo` | Inline SVG | Color prop, default `#EA4B71` |
+    | `ZapierLogo` | `/logos/zapier.webp` | WebP image |
+    | `MakeLogo` | `/logos/make.webp` | WebP image |
+    | `GmailLogo` | `/logos/gmail.webp` | WebP image |
+    | `OutlookLogo` | `/logos/outlook.webp` | WebP image |
+    | `LinkedInLogo` | Inline SVG | Color prop, default `#0A66C2` |
+    | `InstagramLogo` | Inline SVG | Color prop, default `#E4405F` |
+    | `SlackLogo` | `/logos/slack.webp` | WebP image |
+  </Tab>
+  <Tab title="Cold email & data tools">
+    | Export | Source | Notes |
+    |--------|--------|-------|
+    | `InstantlyLogo` | `/logos/instantly.webp` | WebP image |
+    | `ApolloLogo` | `/logos/apollo.webp` | WebP image |
+    | `AimfoxLogo` | `/logos/aimfox.webp` | WebP image |
+    | `PhantomBusterLogo` | `/logos/phantombuster.webp` | WebP image |
+    | `ApifyLogo` | `/logos/apify.webp` | WebP image |
+    | `ClayLogo` | `/logos/clay.webp` | WebP image |
+    | `HyrosLogo` | `/logos/hyros.webp` | WebP image |
+    | `EmailBisonLogo` | `/logos/emailbison.webp` | WebP image |
+  </Tab>
+  <Tab title="CRM, payments & infra">
+    | Export | Source | Notes |
+    |--------|--------|-------|
+    | `HighLevelLogo` | `/logos/ghl.webp` | WebP image |
+    | `ConsultiLogo` | `/logos/consulti.webp` | WebP image |
+    | `DynadotLogo` | `/logos/dynadot.webp` | WebP image |
+    | `StripeLogo` | `/logos/stripe.webp` | WebP image |
+    | `PayPalLogo` | `/logos/paypal.webp` | WebP image |
+    | `WhopLogo` | `/logos/whop.webp` | WebP image |
+    | `ZoomLogo` | `/logos/zoom.webp` | WebP image |
+  </Tab>
+</Tabs>
+
+Logo props are consistent across all logo components:
+
+```tsx
+interface LogoProps {
+  x?: number;      // SVG x offset, default 0
+  y?: number;      // SVG y offset, default 0
+  size?: number;   // Rendered size in SVG units, default 24
+  color?: string;  // Fill color — only on inline SVG logos
+}
+```
+
+Example — placing a Claude logo at position (12, 12) scaled to 32px inside a workflow card:
+
+```tsx
+import { ShadowDefs, Card, ClaudeLogo } from "@/components/illustrations";
+
+<svg viewBox="0 0 160 80">
+  <ShadowDefs />
+  <Card x={8} y={8} width={144} height={64}>
+    <ClaudeLogo x={20} y={20} size={32} />
+  </Card>
+</svg>
+```
+
+## Shared primitives
+
+Exported from `shared.tsx`. Use these building blocks to compose custom illustrations that stay consistent with the design system.
+
+### Design tokens
+
+```ts
+export const colors = {
+  pink:     "#ED0D51",
+  blue:     "#0144F8",
+  emerald:  "#10b981",
+  amber:    "#f59e0b",
+  purple:   "#8b5cf6",
+  slate900: "#0f172a",
+  slate700: "#334155",
+  slate500: "#64748b",
+  slate400: "#94a3b8",
+  slate300: "#cbd5e1",
+  slate200: "#e2e8f0",
+  slate100: "#f1f5f9",
+  white:    "#ffffff",
+} as const;
+```
+
+### Shadow filters
+
+`<ShadowDefs />` registers three named drop-shadow filters. Include it once per `<svg>`:
+
+| Filter ID | `dy` | `stdDeviation` | Opacity | Use for |
+|-----------|------|----------------|---------|---------|
+| `shadow-sm` | 1 | 2 | 8% | Badges, small elements |
+| `shadow-md` | 2 | 4 | 10% | Cards, nodes (default) |
+| `shadow-lg` | 4 | 8 | 12% | Hero cards, large panels |
+
+Reference a filter with `filter="url(#shadow-md)"` or pass a `shadow` prop to `Card` or `Badge`.
+
+### Component API reference
+
+<AccordionGroup>
+  <Accordion title="Card">
+    White rounded rectangle with a subtle stroke and drop shadow. All other primitives are positioned inside a Card using absolute SVG coordinates.
+
+    ```tsx
+    <Card x={20} y={20} width={200} height={100} rx={8} shadow="md">
+      {/* children positioned absolutely */}
+    </Card>
+    ```
+
+    | Prop | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `x` | `number` | required | Left edge |
+    | `y` | `number` | required | Top edge |
+    | `width` | `number` | required | Card width |
+    | `height` | `number` | required | Card height |
+    | `rx` | `number` | `8` | Corner radius |
+    | `shadow` | `"sm" \| "md" \| "lg"` | `"md"` | Drop shadow level |
+  </Accordion>
+  <Accordion title="Badge and OutlineBadge">
+    Pill-shaped labels. `Badge` uses a solid fill; `OutlineBadge` uses a white fill with a border.
+
+    ```tsx
+    <Badge x={10} y={10} label="New" color={colors.pink} />
+    <OutlineBadge x={10} y={40} label="Beta" color={colors.blue} />
+    ```
+
+    Width is auto-calculated from the label length and font size.
+  </Accordion>
+  <Accordion title="N8nNode">
+    Styled workflow node matching n8n's visual language: white card, colored left-border accent, icon area, label, and optional sublabel.
+
+    ```tsx
+    <N8nNode
+      x={20} y={30}
+      width={120} height={48}
+      label="HTTP Request"
+      sublabel="GET /api/leads"
+      nodeType="http"
+    />
+    ```
+
+    `nodeType` controls the accent color: `trigger` (pink), `http` (blue), `ai` (purple), `code` (slate), `database` (emerald), `output` (amber).
+  </Accordion>
+  <Accordion title="BezierConnector">
+    Smooth cubic Bezier curve connecting two points. Used for workflow connector lines between nodes.
+
+    ```tsx
+    <BezierConnector
+      x1={140} y1={54}
+      x2={200} y2={54}
+      color={colors.slate300}
+      showDots={true}
+      executionDot={false}
+    />
+    ```
+
+    Set `executionDot={true}` to render a green dot at the midpoint, indicating an active execution path.
+
+    `bezierPath(x1, y1, x2, y2)` is also exported as a standalone path string generator for custom `<path>` elements.
+  </Accordion>
+  <Accordion title="AvatarDot, StarRating, StatusDot, CheckIcon, LockIcon">
+    Small utility elements:
+
+    - **`AvatarDot`** — Colored circle with optional initials. Cycles through pink, blue, emerald, amber via `getAvatarColor(index)`.
+    - **`StarRating`** — Row of filled/unfilled stars. `rating` prop sets how many are filled; `maxStars` defaults to 5.
+    - **`StatusDot`** — Small circle in `success` (emerald), `warning` (amber), `error` (pink), or `info` (blue).
+    - **`CheckIcon`** — Circle with a checkmark, typically emerald.
+    - **`LockIcon`** — Padlock shape, typically slate.
+  </Accordion>
+  <Accordion title="ProgressBar, Divider, TextLine, MiniChart">
+    Layout and data elements:
+
+    - **`ProgressBar`** — Rounded fill bar. `progress` is 0–1.
+    - **`Divider`** — Horizontal `slate200` rule line.
+    - **`TextLine`** — Rounded rectangle placeholder for text content lines.
+    - **`MiniChart`** — Sparkline-style bar chart from a `values: number[]` array.
+  </Accordion>
+</AccordionGroup>
+
+## Backgrounds
+
+Two full-bleed SVG background elements exported from `backgrounds.tsx`:
+
+- **`DotGridBackground`** — Repeating dot grid pattern for section backgrounds.
+- **`GlowOrbs`** — Large soft glow circles positioned around the viewport for atmospheric depth.
+
+## Companion skill
+
+Install the **LGJ-graphics** skill to get the full design token reference, composition rules, animation patterns with Framer Motion, and guidelines for creating new illustrations in the same style:
+
+```bash
+curl -sL 'https://web.leadgenjay.com/api/skills/install.sh?items=LGJ-graphics' | bash
+```

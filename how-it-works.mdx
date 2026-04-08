@@ -1,0 +1,105 @@
+---
+title: "How it works"
+description: "Learn about the four item types in Claude Skills and how they extend Claude Code."
+---
+
+Claude Skills extends Claude Code through four distinct item types. Each type is designed for a different mode of interaction and a different kind of work.
+
+## Item types
+
+<AccordionGroup>
+  <Accordion title="Skills" icon="brain" defaultOpen={true}>
+    A skill is a structured instruction set stored in a `SKILL.md` file. When Claude Code loads a skill, it reads the file as context and gains the specialized knowledge inside it.
+
+    Skills are designed to give Claude deep, domain-specific expertise that it applies automatically throughout a session. A skill might contain:
+
+    - Best practices and conventions for a specific technology
+    - Reference patterns, code templates, and anti-patterns to avoid
+    - Step-by-step decision logic for complex tasks
+    - Domain vocabulary and mental models
+
+    For example, the `senior-frontend` skill teaches Claude the conventions for React, Next.js, TypeScript, and Tailwind CSS. The `brainstorming` skill changes how Claude facilitates design conversations — asking questions one at a time and exploring alternatives before committing to a direction.
+
+    Skills that contain large reference material may include additional Markdown files alongside `SKILL.md`. The main file acts as the entry point and references the supporting files.
+  </Accordion>
+
+  <Accordion title="Commands" icon="terminal">
+    Commands are slash commands you trigger directly inside Claude Code. They are stored in a `command.md` file and invoked by typing the command name prefixed with `/`.
+
+    Commands are designed for common, repeatable developer workflows that benefit from a consistent, structured output. Available commands include:
+
+    | Command | What it does |
+    |---------|-------------|
+    | `/commit` | Creates well-formatted git commits following conventional commit standards |
+    | `/pr` | Generates a pull request with a structured description, change list, and testing instructions |
+    | `/ship` | Commits, pushes, deploys to Vercel, and updates the changelog in one step |
+
+    Unlike skills, commands are triggered explicitly. You run them when you need them rather than having them loaded continuously as background context.
+  </Accordion>
+
+  <Accordion title="Agents" icon="robot">
+    Agents are specialized for complex, multi-step tasks that require autonomous judgment. They are stored in an `agent.md` file and designed to operate across many files or systems without requiring step-by-step guidance.
+
+    The `code-reviewer` agent, for example, reviews code changes for bugs, security issues, and improvement opportunities — returning results with confidence scoring.
+
+    Use an agent when the task involves:
+
+    - Reviewing or auditing a large surface area
+    - Coordinating work across multiple subsystems
+    - Making decisions that require domain judgment at each step
+  </Accordion>
+
+  <Accordion title="Components" icon="layers">
+    Components are reusable code assets you copy directly into your project. Unlike skills, commands, and agents — which modify Claude's behavior — components are the actual code you ship.
+
+    The `illustrations` component is the primary example: it provides 27 SVG illustration components, 30 brand logos, and shared primitives, all built in React and ready to drop into a landing page.
+
+    Components follow the same install flow as other item types. After installation, you integrate them into your codebase like any other library.
+  </Accordion>
+</AccordionGroup>
+
+## Composing skills together
+
+Many skills include a `composesWell` field in their `manifest.yaml`. This field lists other skills that pair well with it — skills whose knowledge complements or extends the current one.
+
+For example, `senior-frontend` composes well with `taste` and `frontend-design`. Installing all three gives Claude a complete picture of modern frontend development: `senior-frontend` handles technical correctness, `frontend-design` handles visual distinctiveness, and `taste` enforces quality standards and eliminates generic AI aesthetics.
+
+```bash
+curl -sL 'https://web.leadgenjay.com/api/skills/install.sh?items=senior-frontend,taste,frontend-design' | bash
+```
+
+Check the `composesWell` field in the [Skills Marketplace](https://web.leadgenjay.com/skills) or in each skill's `manifest.yaml` to discover recommended stacks.
+
+## The manifest.yaml schema
+
+Every item can include a `manifest.yaml` file that provides metadata for the catalog and the marketplace. The manifest is optional but recommended.
+
+```yaml
+name: my-skill
+description: Short description for the marketplace card
+categories: [category1, category2]
+tags: [tag1, tag2, tag3]
+icon: Sparkles              # Lucide icon name
+version: "1.0"
+composesWell: [other-skill] # Skills that work well together
+```
+
+### Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `name` | string | Display name shown in the marketplace |
+| `description` | string | Short summary shown on the marketplace card |
+| `categories` | array | Broad groupings (e.g., `frontend`, `n8n`, `design`) |
+| `tags` | array | Specific keywords for search and filtering |
+| `icon` | string | [Lucide](https://lucide.dev/icons/) icon name (e.g., `Sparkles`, `Code`, `Palette`) |
+| `version` | string | Semantic version string (e.g., `"1.0"`, `"2.0"`) |
+| `composesWell` | array | IDs of items that pair well with this one |
+
+If a `manifest.yaml` is absent, the catalog generator falls back to the item's directory name as the `id` and extracts a description from the first paragraph of the main file.
+
+## How the catalog is generated
+
+The `catalog.json` at the root of the repository is the source of truth for the [Skills Marketplace](https://web.leadgenjay.com/skills). It is generated automatically by the `scripts/generate-catalog.js` script, which runs via GitHub Actions on every push.
+
+The script scans the `skills/`, `commands/`, `agents/`, and `components/` directories, reads each item's `manifest.yaml` and main file, and outputs a single JSON file with all items normalized to a consistent schema.

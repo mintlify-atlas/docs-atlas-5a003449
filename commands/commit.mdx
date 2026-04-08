@@ -1,0 +1,87 @@
+---
+title: '/commit'
+description: 'Create a well-formatted git commit with a conventional commit message.'
+---
+
+The `/commit` command analyzes your working tree, drafts a commit message that follows the conventional commits specification, and creates the commit — all in one step.
+
+## What it does
+
+<Steps>
+  <Step title="Inspect the working tree">
+    Runs `git status` to see all staged and unstaged changes, then `git diff --cached` to examine exactly what will be committed.
+  </Step>
+  <Step title="Draft a commit message">
+    Analyzes the diff and writes a message that uses imperative mood ("Add feature", not "Added feature"), keeps the subject line to 50 characters or fewer, adds a body for complex changes, and references issue numbers when mentioned.
+  </Step>
+  <Step title="Stage relevant files">
+    Stages any files that belong in the commit if they aren't already staged.
+  </Step>
+  <Step title="Create the commit">
+    Runs `git commit` with the generated message.
+  </Step>
+</Steps>
+
+## Commit message format
+
+Every message follows the conventional commits structure:
+
+```
+<type>: <subject>
+
+<body>
+
+<footer>
+```
+
+### Type reference
+
+| Type | When to use |
+|---|---|
+| `feat` | New feature |
+| `fix` | Bug fix |
+| `docs` | Documentation only changes |
+| `style` | Formatting, missing semicolons — no logic changes |
+| `refactor` | Code change that neither fixes a bug nor adds a feature |
+| `perf` | Performance improvement |
+| `test` | Adding or updating tests |
+| `chore` | Maintenance tasks, dependency updates |
+
+### Example commit message
+
+```
+feat: add user authentication flow
+
+- Implement login/logout endpoints
+- Add JWT token generation
+- Create auth middleware
+- Add password hashing with bcrypt
+
+Closes #123
+```
+
+## Options
+
+| Option | Description |
+|---|---|
+| `/commit src/auth.ts` | Commit only the specified file |
+| `/commit -m "fix: resolve null pointer"` | Skip drafting — use the provided message directly |
+| `/commit --amend` | Amend the previous commit with current staged changes |
+
+## Installation
+
+```bash
+mkdir -p .claude/commands
+curl -o .claude/commands/commit.md \
+  https://raw.githubusercontent.com/leadgenjay/claude-skills/main/commands/commit/command.md
+```
+
+Then invoke it in Claude Code:
+
+```
+/commit
+```
+
+<Note>
+  `/commit` works on whatever is staged. If nothing is staged, it will stage relevant changes before committing. Pass a file path to restrict which files are included.
+</Note>

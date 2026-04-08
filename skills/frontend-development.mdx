@@ -1,0 +1,332 @@
+---
+title: "Frontend development"
+description: "Three skills for building modern, performant, and visually distinctive React and Next.js applications."
+---
+
+The frontend development skills cover the full stack from scaffolding to visual quality enforcement. Use them individually or together — they are designed to compose.
+
+## Skills in this category
+
+| Skill | What it does |
+|-------|-------------|
+| `senior-frontend` | Component scaffolding, bundle analysis, Next.js optimization, and React patterns |
+| `frontend-design` | Creative direction: bold aesthetics, distinctive typography, and spatial composition |
+| `taste` | Quality enforcement: anti-slop rules, spring physics, skeleton loaders, and performance guardrails |
+
+---
+
+## senior-frontend
+
+**Full name in catalog:** Senior Frontend  
+**Version:** 1.0  
+**Composes well with:** `frontend-design`, `taste`
+
+The `senior-frontend` skill provides a complete toolkit for building modern web applications with React, Next.js, TypeScript, and Tailwind CSS. It ships three automation scripts that handle the most repetitive parts of frontend work.
+
+### Key scripts
+
+```bash
+# Generate a new component with best practices baked in
+python scripts/component_generator.py <project-path> [options]
+
+# Analyze bundle size and surface optimization recommendations
+python scripts/bundle_analyzer.py <target-path> [--verbose]
+
+# Scaffold a new Next.js project or feature area
+python scripts/frontend_scaffolder.py [arguments] [options]
+```
+
+### When to use it
+
+- Starting a new Next.js or React project from scratch
+- Auditing an existing codebase for performance and bundle issues
+- Generating consistent component boilerplate with TypeScript types
+- Reviewing frontend architecture before a major refactor
+
+### Development workflow
+
+<Steps>
+  <Step title="Install dependencies and configure environment">
+    ```bash
+    npm install
+    cp .env.example .env
+    ```
+  </Step>
+  <Step title="Generate components">
+    ```bash
+    python scripts/component_generator.py src/components --name=HeroSection
+    ```
+  </Step>
+  <Step title="Run bundle analysis">
+    ```bash
+    python scripts/bundle_analyzer.py .
+    ```
+    Review the recommendations and apply fixes before shipping.
+  </Step>
+  <Step title="Common dev commands">
+    ```bash
+    npm run dev
+    npm run build
+    npm run test
+    npm run lint
+    ```
+  </Step>
+</Steps>
+
+### Reference files
+
+The skill bundles three reference documents that Claude loads on demand:
+
+- `references/react_patterns.md` — Patterns, anti-patterns, and real-world component examples
+- `references/nextjs_optimization_guide.md` — Server components, image optimization, and caching strategies
+- `references/frontend_best_practices.md` — TypeScript patterns, accessibility, security considerations
+
+---
+
+## frontend-design
+
+**Version:** 1.0  
+**Composes well with:** `animation-designer`, `senior-frontend`
+
+The `frontend-design` skill teaches Claude to make a committed aesthetic decision before writing a single line of code. It actively avoids the pattern where AI-generated UIs all look the same: Inter font, purple gradient, three equal-width columns.
+
+### Design thinking process
+
+Before writing code, this skill prompts Claude to commit to one of these aesthetic directions:
+
+- Brutally minimal
+- Maximalist / layered
+- Retro-futuristic
+- Luxury / refined
+- Editorial / magazine
+- Brutalist / raw
+- Art deco / geometric
+- Soft / pastel
+
+Each direction is executed with precision — minimalist does not mean boring, and maximalist does not mean cluttered.
+
+### What it avoids
+
+```
+NEVER:
+- Inter, Roboto, Arial, or system fonts
+- Purple gradients on white backgrounds
+- Predictable hero → features → testimonials → CTA order
+- Cookie-cutter component patterns with no context-specific character
+```
+
+### What it produces
+
+Good frontend-design output pairs a distinctive display font with a refined body font, uses dominant colors with sharp accents, breaks grid symmetry deliberately, and creates atmosphere through:
+
+- Gradient meshes or noise textures as backgrounds
+- Layered transparencies
+- Dramatic, tinted shadows (never generic `shadow-md`)
+- Decorative borders and geometric patterns
+
+### When to use it
+
+- Starting a new landing page or marketing section
+- Reviewing existing UI for "AI slop" aesthetics
+- Choosing a design direction for a client deliverable
+- Before bringing in `animation-designer` to add motion
+
+---
+
+## taste
+
+**Version:** 1.0  
+**Composes well with:** `frontend-design`, `test-improve`, `design-motion-principles`
+
+The `taste` skill is a quality enforcement layer that runs after `frontend-design` sets direction. Where `frontend-design` answers "what to build," `taste` answers "how to build it with craft."
+
+### Configuration dials
+
+Three dials control enforcement intensity. Defaults are calibrated for conversion-focused marketing pages:
+
+| Dial | LGJ Default | What it controls |
+|------|-------------|------------------|
+| `DESIGN_VARIANCE` | **6** | 1 = perfectly symmetric, 10 = deliberate chaos. 6 = asymmetric layouts with intentional structure. |
+| `MOTION_INTENSITY` | **5** | 1 = no animation, 10 = cinematic. 5 = purposeful reveals, Core Web Vitals safe. |
+| `VISUAL_DENSITY` | **4** | 1 = extreme whitespace, 10 = content-packed. 4 = clean conversion layouts. |
+
+Override for specific page types:
+
+```
+Checkout / payment:  DESIGN_VARIANCE: 4, MOTION_INTENSITY: 3
+Editorial / blog:    DESIGN_VARIANCE: 5, VISUAL_DENSITY: 3
+Hero / above-fold:   MOTION_INTENSITY: 7
+```
+
+### Anti-slop rules
+
+<AccordionGroup>
+  <Accordion title="Visual bans">
+    - Equal-width columns on every layout element
+    - Cards forced to identical heights with `min-h`
+    - `text-center` on everything — center only headlines and CTAs, left-align body text
+    - `shadow-md` applied uniformly to all cards and buttons
+    - Generic hero: large heading + subtext + button + stock photo background
+  </Accordion>
+  <Accordion title="Layout bans">
+    - Symmetric padding on every section (`py-16` everywhere)
+    - Predictable section order: hero → features → testimonials → pricing → CTA
+    - Three-column equal feature grid as the only layout pattern
+    - Divider `<hr>` lines between sections (use whitespace instead)
+  </Accordion>
+  <Accordion title="Content bans">
+    - Generic headings: "How It Works", "Features", "Our Process", "Why Choose Us"
+    - Superlatives: "Revolutionary", "Game-changing", "Supercharge", "Seamlessly"
+    - Vague social proof: "Trusted by 1,000+ companies"
+    - Generic testimonials: "Great product! — John D."
+    - Round numbers: "100+ clients", "10x growth"
+    - Any placeholder text shipped to production
+  </Accordion>
+  <Accordion title="Code bans">
+    - Inline styles for positioning
+    - `!important` more than twice per file
+    - `z-index` values above 50
+    - `motion.div` wrapping every element regardless of purpose
+    - Hardcoded hex colors inline instead of Tailwind classes or CSS variables
+  </Accordion>
+</AccordionGroup>
+
+### Premium implementation patterns
+
+**Tactile button feedback:**
+
+```tsx
+'use client'
+import { motion } from 'framer-motion'
+
+<motion.button
+  whileHover={{ scale: 1.02 }}
+  whileTap={{ scale: 0.97 }}
+  transition={{ type: "spring", stiffness: 400, damping: 30 }}
+>
+  Get started
+</motion.button>
+```
+
+**Tinted shadows (never grey):**
+
+```tsx
+// Wrong — generic grey shadow
+className="shadow-md"
+
+// Right — tinted with brand color at 5-10% opacity
+className="shadow-[0_4px_24px_rgba(237,13,81,0.08)]"
+
+// For cards and containers
+className="shadow-[0_2px_16px_rgba(1,68,248,0.06)]"
+```
+
+**Staggered reveals for card grids:**
+
+```tsx
+'use client'
+import { motion } from 'framer-motion'
+
+const containerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.12,  // card grids
+      delayChildren: 0.1,
+    },
+  },
+}
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { type: "spring", stiffness: 300, damping: 30 },
+  },
+}
+
+export function FeatureGrid({ features }) {
+  return (
+    <motion.ul variants={containerVariants} initial="hidden" animate="visible">
+      {features.map((f) => (
+        <motion.li key={f.id} variants={itemVariants}>
+          <FeatureCard {...f} />
+        </motion.li>
+      ))}
+    </motion.ul>
+  )
+}
+```
+
+**Content-shaped skeleton loaders:**
+
+```tsx
+// Match the actual content shape — never use generic bars
+// For a testimonial card:
+<div className="animate-pulse">
+  <div className="flex gap-3 mb-4">
+    <div className="h-10 w-10 rounded-full bg-slate-200" />   {/* avatar */}
+    <div className="space-y-2 flex-1">
+      <div className="h-4 w-32 rounded bg-slate-200" />       {/* name */}
+      <div className="h-3 w-24 rounded bg-slate-200" />       {/* company */}
+    </div>
+  </div>
+  <div className="space-y-2">
+    <div className="h-3 w-full rounded bg-slate-200" />
+    <div className="h-3 w-5/6 rounded bg-slate-200" />
+    <div className="h-3 w-4/6 rounded bg-slate-200" />
+  </div>
+</div>
+```
+
+### Performance guardrails
+
+**GPU-only animations:**
+
+```tsx
+// Correct — runs on compositor thread
+animate={{ opacity: 1, y: 0, scale: 1 }}
+
+// Wrong — triggers layout recalculation
+animate={{ width: "100%", height: "auto", padding: "16px" }}
+```
+
+**RSC isolation — animations in Client Components only:**
+
+```tsx
+'use client'
+import { motion } from 'framer-motion'
+// Never import framer-motion in a Server Component
+```
+
+**z-index discipline:**
+
+| Layer | Range | Use case |
+|-------|-------|----------|
+| Base | 0–9 | Normal document flow |
+| Dropdown | 10–19 | Menus, popovers, tooltips |
+| Sticky | 20–29 | Sticky headers, floating elements |
+| Modal | 30–39 | Dialogs, drawers, lightboxes |
+| Toast | 40–49 | Notifications, alerts |
+
+---
+
+## Frontend stack installation
+
+Install all three skills together for a complete frontend development setup:
+
+```bash
+# Clone the skills repo
+git clone https://github.com/leadgenjay/claude-skills.git /tmp/claude-skills
+
+# Install the frontend stack
+mkdir -p .claude/skills
+cp -r /tmp/claude-skills/skills/senior-frontend .claude/skills/
+cp -r /tmp/claude-skills/skills/frontend-design .claude/skills/
+cp -r /tmp/claude-skills/skills/taste .claude/skills/
+```
+
+<Tip>
+Use `frontend-design` first to set aesthetic direction, then `taste` to enforce craft throughout implementation. `senior-frontend` handles the structural and performance concerns that run parallel to both.
+</Tip>

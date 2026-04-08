@@ -1,0 +1,76 @@
+---
+title: 'Commands overview'
+description: 'Slash commands you invoke directly in Claude Code to automate git workflows and deployments.'
+---
+
+Commands are slash commands you invoke directly inside Claude Code. Type `/commit`, `/pr`, or `/ship` and Claude executes a structured workflow — analyzing your changes, making decisions, and taking actions on your behalf.
+
+## Commands vs. skills
+
+| | Commands | Skills |
+|---|---|---|
+| **Triggered by** | You, explicitly (`/commit`) | Claude, when context is relevant |
+| **Loaded as** | Action instructions | Background context |
+| **Scope** | A single workflow step | Ongoing behavior across a session |
+
+Skills shape how Claude thinks. Commands tell Claude what to do right now.
+
+## Available commands
+
+<CardGroup cols={3}>
+  <Card title="/commit" icon="git-commit" href="/commands/commit">
+    Create a well-formatted git commit with a conventional commit message. Analyzes staged and unstaged changes, drafts a message, and commits.
+  </Card>
+  <Card title="/pr" icon="git-pull-request" href="/commands/pr">
+    Open a pull request with a structured description. Compares your branch to the base, summarizes changes, and runs `gh pr create`.
+  </Card>
+  <Card title="/ship" icon="rocket" href="/commands/ship">
+    Full production deployment in one command. Commits, pushes, deploys to Vercel with `--force`, and updates your changelog.
+  </Card>
+</CardGroup>
+
+## Installation
+
+Install any command by copying its `command.md` file into the `.claude/commands/` directory at the root of your project.
+
+```bash
+# Install the commit command
+curl -o .claude/commands/commit.md \
+  https://raw.githubusercontent.com/leadgenjay/claude-skills/main/commands/commit/command.md
+
+# Install the pr command
+curl -o .claude/commands/pr.md \
+  https://raw.githubusercontent.com/leadgenjay/claude-skills/main/commands/pr/command.md
+
+# Install the ship command
+curl -o .claude/commands/ship.md \
+  https://raw.githubusercontent.com/leadgenjay/claude-skills/main/commands/ship/command.md
+```
+
+The `.claude/commands/` directory must exist at your project root. Create it if it doesn't:
+
+```bash
+mkdir -p .claude/commands
+```
+
+## Invoking a command
+
+Once a command file is in place, open Claude Code in that project and type the slash command:
+
+```
+/commit
+```
+
+```
+/pr --draft
+```
+
+```
+/ship
+```
+
+Claude reads the command's instructions and executes the workflow. You can pass arguments directly on the same line — see each command's page for the full list of options.
+
+<Tip>
+  Commands are project-scoped. A command installed in `.claude/commands/` is only available when Claude Code is open in that project directory.
+</Tip>

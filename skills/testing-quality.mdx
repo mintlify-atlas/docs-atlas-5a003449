@@ -1,0 +1,336 @@
+---
+title: "Testing & quality"
+description: "Three skills for live browser testing with Playwright, mobile viewport testing across iPhone/iPad/Android, and systematic project workspace cleanup across 7 audit categories."
+---
+
+The testing and quality skills automate the review work that usually happens manually at the end of a feature build: visual review, functional testing, responsive testing, and codebase hygiene. All three are non-destructive by default — they scan first, show you what they found, and only act on what you approve.
+
+## Skills in this category
+
+| Skill | What it does |
+|-------|-------------|
+| `live-test` | 8-phase Playwright browser testing — visual review, functional testing, responsive testing, auto-fix |
+| `mobile-test` | iPhone, iPad, and Android viewport testing with real device emulation using WebKit and Chromium |
+| `cleanup` | Project workspace audit across 7 categories with dry-run-first safety protocol |
+
+---
+
+## live-test
+
+**Version:** 1.0 | **Composes well with:** `test-improve`, `mobile-test`, `webapp-testing`
+
+Live browser testing using the Playwright CLI. Claude opens a real browser, navigates to your app, takes screenshots, reads the accessibility tree, interacts with elements, checks for console errors and network failures, auto-fixes UI issues it finds, and runs responsive testing at three breakpoints — all within a single test run.
+
+<Note>
+You must call `playwright-cli open` before any other command. If you see "browser is not open," run `open` first.
+</Note>
+
+### Quick command reference
+
+```bash
+# Browser lifecycle
+playwright-cli open [url]              # launch browser (optionally navigate to url)
+playwright-cli open [url] --headed     # launch in headed mode (visible window)
+playwright-cli close                   # close browser
+
+# Navigation
+playwright-cli goto <url>              # navigate to a url
+playwright-cli go-back                 # go back
+playwright-cli go-forward              # go forward
+playwright-cli reload                  # reload page
+
+# Inspection
+playwright-cli snapshot                # get element refs as YAML
+playwright-cli screenshot [ref]        # capture current state (or specific element)
+
+# Interaction
+playwright-cli click <ref>             # click element by ref
+playwright-cli fill <ref> <text>       # fill input field
+playwright-cli type <text>             # type into focused element
+playwright-cli select <ref> <val>      # select dropdown option
+playwright-cli hover <ref>             # hover over element
+playwright-cli press <key>             # press keyboard key
+
+# Viewport
+playwright-cli resize <w> <h>          # resize browser window
+
+# DevTools
+playwright-cli console [min-level]     # read console messages (log, warning, error)
+playwright-cli network                 # list network requests
+
+# Storage / Auth
+playwright-cli state-save [filename]   # save cookies + localStorage + sessionStorage
+playwright-cli state-load <filename>   # load saved state
+playwright-cli cookie-list             # list cookies
+playwright-cli localstorage-list       # list localStorage
+```
+
+### The 8-phase workflow
+
+<Steps>
+  <Step title="Target detection">
+    If you provide a URL, Claude uses it directly. Without a URL, it runs `git diff --name-only HEAD~3` and maps changed page files (`src/app/**/page.tsx`) to their localhost URLs. Multiple changed pages are tested sequentially.
+  </Step>
+  <Step title="Browser setup & authentication">
+    Claude derives the project name and looks for a saved session:
+
+    ```bash
+    PROJECT=$(basename $(git rev-parse --show-toplevel 2>/dev/null || pwd))
+    SESSION_FILE="$HOME/.claude/playwright-sessions/${PROJECT}.json"
+    ```
+
+    If the session file exists, it loads state and navigates. If not, it opens the URL directly and prompts for manual login if the page requires authentication. After login, the session is saved for future runs:
+
+    ```bash
+    mkdir -p "$HOME/.claude/playwright-sessions"
+    playwright-cli state-save "$SESSION_FILE"
+    ```
+
+    Session files capture cookies, localStorage, and sessionStorage — covering both cookie-based auth and JWT-based auth.
+  </Step>
+  <Step title="Visual review">
+    ```bash
+    playwright-cli screenshot --filename=/tmp/playwright-test-visual-review.png
+    ```
+
+    Claude reads the screenshot and looks for: layout problems (misaligned elements, broken grids), spacing inconsistencies, color/contrast issues, typography problems, and missing states (loading, error, empty).
+  </Step>
+  <Step title="Functional testing">
+    ```bash
+    playwright-cli snapshot
+    playwright-cli click <ref>
+    playwright-cli fill <ref> "test input"
+    playwright-cli console error
+    playwright-cli network
+    ```
+
+    Claude identifies interactive elements from the YAML snapshot, tests them by ref, and reviews console errors and network failures.
+  </Step>
+  <Step title="Debug issues">
+    Console errors are diagnosed and fixed:
+    - React hydration errors → fix server/client mismatch
+    - API failures → verify endpoints and env vars
+    - Network 404 → check route exists
+    - CORS errors → check Next.js config
+  </Step>
+  <Step title="UI improvements (auto-apply)">
+    Claude auto-fixes visual issues found in Phase 3: spacing adjustments, color consistency, button styling, typography fixes. After each fix it reloads and re-screenshots to verify:
+
+    ```bash
+    playwright-cli reload
+    playwright-cli screenshot --filename=/tmp/playwright-test-after-fix.png
+    ```
+  </Step>
+  <Step title="Responsive testing">
+    Three breakpoints tested in sequence:
+
+    ```bash
+    # Mobile
+    playwright-cli resize 393 852
+    playwright-cli screenshot --filename=/tmp/playwright-test-mobile.png
+
+    # Tablet
+    playwright-cli resize 768 1024
+    playwright-cli screenshot --filename=/tmp/playwright-test-tablet.png
+
+    # Desktop
+    playwright-cli resize 1440 900
+    playwright-cli screenshot --filename=/tmp/playwright-test-desktop.png
+    ```
+
+    Checks: touch targets, text readability, no horizontal scroll, layout adapts, no awkward breakpoints.
+  </Step>
+  <Step title="Final report & cleanup">
+    Structured summary of all findings: pages tested, issues found and fixed, UI improvements applied, console/network errors, and responsive pass/fail status per breakpoint.
+
+    All temporary artifacts are deleted:
+
+    ```bash
+    rm -f /tmp/playwright-test-*.png
+    rm -rf .playwright-cli/
+    ```
+  </Step>
+</Steps>
+
+### Session management
+
+Session files live at `~/.claude/playwright-sessions/<project-name>.json` — outside the repo and never committed.
+
+```bash
+# Force re-login (delete the session file)
+rm ~/.claude/playwright-sessions/<project-name>.json
+
+# Multiple environments
+playwright-cli state-save ~/.claude/playwright-sessions/my-project-staging.json
+playwright-cli state-save ~/.claude/playwright-sessions/my-project-prod.json
+
+# Inspect what's stored
+playwright-cli cookie-list
+playwright-cli localstorage-list
+playwright-cli sessionstorage-list
+```
+
+<Warning>
+If Playwright CLI is not installed, do not fall back to Chrome MCP tools. Install with `npm install -g @playwright/cli@latest`.
+</Warning>
+
+---
+
+## mobile-test
+
+**Version:** 1.0 | **Composes well with:** `mobile-ux-auditor`, `live-test`, `webapp-testing`
+
+Mobile device testing using Playwright with WebKit (Safari engine) and Chromium. Unlike `live-test`'s viewport resize, `mobile-test` uses real device emulation with proper user agents, device pixel ratios, and touch simulation — the same engine that produces Safari's layout behavior.
+
+### Viewports tested
+
+| Device | Engine | Viewport |
+|--------|--------|----------|
+| iPhone 14 Pro | WebKit (Safari) | 393 × 852 |
+| iPhone SE | WebKit (Safari) | 375 × 667 |
+| iPad Pro | WebKit (Safari) | 1024 × 1366 |
+| Samsung Galaxy S22 | Chromium | 360 × 780 |
+| Pixel 7 | Chromium | 412 × 915 |
+
+### What it checks
+
+- Touch target minimum size (44 × 44px for iOS, 48 × 48dp for Android)
+- Text readability without zooming
+- No horizontal scroll at any viewport
+- CTA visibility above the fold on mobile
+- Form field behavior with mobile keyboards
+- Fixed element behavior with virtual keyboard open
+
+Use `mobile-test` after `live-test` completes its desktop pass, or as a standalone check focused on mobile issues.
+
+---
+
+## cleanup
+
+**Version:** 1.0 | **Composes well with:** nothing — run standalone before major commits or releases
+
+The Project Cleanup skill audits and cleans your project workspace across 7 categories. Every action follows a strict safety protocol: scan first, preview the proposed changes with sizes and reasons, confirm with you, then execute only approved items.
+
+### Safety protocol
+
+| Rule | Detail |
+|------|--------|
+| Dry-run first | Every category starts with a read-only scan. Results shown before any action. |
+| User confirms | Numbered list of proposed actions. Only approved items execute. |
+| Protected paths | Files in `references/protected-paths.md` are never touched — tagged `[PROTECTED]` in results. |
+| Baseline before destructive ops | Offer to stash or branch before deleting untracked files or dead code. |
+| No silent deletions | Every file removal appears in the preview table with size and reason. |
+| Git safety | Never force-push. Never delete current branch. Never delete `main` or `master`. |
+
+### The 7 audit categories
+
+Run in this order (rationale in parentheses):
+
+<AccordionGroup>
+  <Accordion title="1. Security (highest priority)">
+    Find exposed secrets, credential files outside protected directories, and missing gitignore rules.
+
+    ```bash
+    # Check common auth/secret directories are gitignored
+    for dir in .auth .secrets .credentials; do
+      [ -d "$dir" ] && git check-ignore -v "$dir" 2>&1
+    done
+
+    # Find credential-like files
+    find . -maxdepth 3 \( -name "client_secret*" -o -name "credentials.json" \
+      -o -name "*.pem" -o -name "*.key" -o -name ".env" \) \
+      -not -path "./node_modules/*" 2>/dev/null
+
+    # Scan for hardcoded secrets
+    grep -rn "sk-[a-zA-Z0-9]\{20,\}" --include="*.ts" --include="*.js" . 2>/dev/null
+    ```
+
+    Security issues are never auto-deleted — only relocated to a gitignored directory or added to `.gitignore`.
+  </Accordion>
+  <Accordion title="2. Temp files (quick wins, free space)">
+    Remove accumulated temporary files: screenshots, extraction artifacts, debug JSON files, log files, core dumps.
+
+    Preview format shows each file with its size, estimated origin, and proposed action. You decide what to delete.
+  </Accordion>
+  <Accordion title="3. Git hygiene (run before dep analysis)">
+    Untracked files, stale branches, uncommitted work, and merge conflict markers. Results split into two groups: "likely to commit" and "likely temp/artifacts."
+
+    ```bash
+    git status --short | grep "^??"  # Untracked files
+    git branch -a                    # All branches
+    grep -rn "<<<<<<< " --include="*.ts" . 2>/dev/null  # Conflict markers
+    ```
+  </Accordion>
+  <Accordion title="4. Unused dependencies (after git, so committed files are visible)">
+    Uses `knip` (preferred) or `depcheck` (fallback) to find unused and outdated packages.
+
+    ```bash
+    npx knip --dependencies 2>/dev/null
+    npm outdated 2>/dev/null
+    ```
+
+    Outdated packages are surfaced for review but never auto-updated — each major version upgrade requires explicit per-package approval.
+  </Accordion>
+  <Accordion title="5. Dead code (after deps, for accurate analysis)">
+    Uses `knip` to find unused files, exports, and TypeScript types. Before removing anything, the skill offers to create a safety stash:
+
+    ```bash
+    git stash push -m "cleanup: pre-dead-code-removal backup"
+    ```
+  </Accordion>
+  <Accordion title="6. Build caches">
+    Detects and clears stale build outputs across frameworks: `.next/`, `dist/`, `build/`, `.turbo/`, `.parcel-cache/`, `__pycache__/`, `.pytest_cache/`.
+
+    Preview shows directory size and whether it's gitignored before asking for approval.
+  </Accordion>
+  <Accordion title="7. Code quality (lint against clean state)">
+    Runs available linting tools and surfaces: ESLint issues, TODO/FIXME comments, `console.log` statements in production code, and TypeScript errors.
+
+    ```bash
+    npm run lint 2>&1
+    grep -rn "TODO\|FIXME" --include="*.ts" --include="*.tsx" . 2>/dev/null
+    npx tsc --noEmit 2>&1
+    ```
+
+    ESLint auto-fixable issues can be applied in bulk. `console.log` removal and TODO resolution are handled per-item.
+  </Accordion>
+</AccordionGroup>
+
+### Invocation
+
+```bash
+# Run all categories
+/cleanup all
+
+# Run a specific category
+/cleanup security
+/cleanup temp
+/cleanup git
+/cleanup deps
+/cleanup dead-code
+/cleanup build
+/cleanup quality
+```
+
+### Example cleanup summary output
+
+```
+## Cleanup Summary
+
+| Category  | Found | Fixed | Skipped | Space Freed |
+|-----------|-------|-------|---------|-------------|
+| security  | 2     | 2     | 0       | —           |
+| temp      | 5     | 4     | 1       | 84 MB       |
+| git       | 10    | 8     | 2       | —           |
+| deps      | 1     | 1     | 0       | —           |
+| dead-code | 0     | 0     | 0       | —           |
+| build     | 2     | 2     | 0       | 400 MB      |
+| quality   | 4     | 3     | 1       | —           |
+
+Total space freed: 484 MB
+Security issues resolved: 2
+```
+
+<Tip>
+Run `cleanup` before major commits, before pulling in a collaborator for code review, or at the start of a refactor — the security and git categories alone catch issues that are much harder to fix after they've been committed.
+</Tip>

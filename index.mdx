@@ -1,97 +1,70 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Claude Skills"
+description: "A curated collection of skills, commands, and agents that extend Claude Code's capabilities for frontend development, n8n automation, design, copywriting, and testing."
 ---
 
-## Setting up
+Claude Skills is an open-source library of reusable instruction sets for [Claude Code](https://claude.ai/claude-code). Install any skill in seconds and give Claude deep, specialized knowledge — from building polished React UIs to orchestrating complex n8n workflows.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Install your first skill in under a minute with a single curl command.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="How It Works" icon="lightbulb" href="/how-it-works">
+    Understand skills, commands, agents, and how they compose together.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Browse Skills" icon="grid-2" href="/skills/overview">
+    Explore 35+ skills across frontend, automation, design, and more.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Commands & Agents" icon="terminal" href="/commands/overview">
+    Slash commands for git workflows and specialized review agents.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What's included
 
-Everything you need to create world-class documentation.
+<CardGroup cols={3}>
+  <Card title="Skills" icon="brain" href="/skills/overview">
+    Deep instruction sets that teach Claude specialized knowledge — loaded on demand when you need them.
+  </Card>
+  <Card title="Commands" icon="slash" href="/commands/overview">
+    Slash commands like `/commit`, `/pr`, and `/ship` for common developer workflows.
+  </Card>
+  <Card title="Agents" icon="robot" href="/agents/code-reviewer">
+    Specialized agents that tackle complex, multi-step tasks autonomously.
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Skill categories
 
-## Need inspiration?
+<CardGroup cols={2}>
+  <Card title="Frontend Development" icon="code" href="/skills/frontend-development">
+    React, Next.js, TypeScript, Tailwind — component scaffolding, bundle analysis, and quality enforcement.
+  </Card>
+  <Card title="n8n Automation" icon="diagram-project" href="/skills/n8n-automation">
+    Write Code nodes, validate workflows, configure nodes, and apply proven workflow patterns.
+  </Card>
+  <Card title="Design & Animation" icon="palette" href="/skills/design-animation">
+    Motion design, SVG illustrations, brand graphics, and UI quality standards.
+  </Card>
+  <Card title="Copywriting & Marketing" icon="pen-nib" href="/skills/copywriting-marketing">
+    Direct response copy, conversion optimization, hero sections, and social proof.
+  </Card>
+</CardGroup>
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+## Install in one command
+
+Install any skill from the [Skills Marketplace](https://web.leadgenjay.com/skills):
+
+```bash
+curl -sL 'https://web.leadgenjay.com/api/skills/install.sh?items=senior-frontend' | bash
+```
+
+Install multiple skills at once:
+
+```bash
+curl -sL 'https://web.leadgenjay.com/api/skills/install.sh?items=senior-frontend,taste,animation-designer' | bash
+```
+
+<Tip>
+  Skills compose well together. Check the `composesWell` field in each skill's manifest to discover the best combinations for your workflow.
+</Tip>

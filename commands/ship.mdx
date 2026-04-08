@@ -1,0 +1,101 @@
+---
+title: '/ship'
+description: 'Full production deployment in one command — commit, push, deploy to Vercel, and update your changelog.'
+---
+
+The `/ship` command runs your entire release workflow end-to-end: it analyzes changes, builds the project, commits with a conventional message, pushes to GitHub, deploys to Vercel with no cache, verifies the live site, and updates your documentation and changelog.
+
+<Warning>
+  `/ship` is an LGJ-exclusive command. It assumes a Vercel deployment and a `CHANGELOG.md` at the project root. Adapt the steps if your stack differs.
+</Warning>
+
+## What it does
+
+<Steps>
+  <Step title="Analyze changes">
+    Runs `git status`, `git diff --stat`, and `git diff` in parallel to understand every file that changed and the nature of the modifications.
+  </Step>
+  <Step title="Build and verify">
+    Runs `npm run build`. If the build fails, the workflow stops immediately — nothing is committed or deployed until the build passes.
+  </Step>
+  <Step title="Commit with a generated message">
+    Stages all changes with `git add -A` and commits using a conventional commit message derived from the diff:
+
+    ```bash
+    git add -A
+    git commit -m "<type>: <description>"
+    ```
+
+    Supported types: `feat`, `fix`, `refactor`, `style`, `docs`, `chore`.
+  </Step>
+  <Step title="Push to GitHub">
+    ```bash
+    git push origin main
+    ```
+  </Step>
+  <Step title="Deploy to Vercel (force, no cache)">
+    ```bash
+    vercel --prod --yes --force
+    ```
+
+    The `--force` flag bypasses all cached build artifacts, ensuring a fully fresh production build.
+  </Step>
+  <Step title="Verify the deployment">
+    Waits for the deployment URL to go live, navigates to the production URL, takes a screenshot, and confirms the site loads correctly.
+  </Step>
+  <Step title="Update documentation">
+    Updates only the docs directly affected by the changes — README for new features, API docs for API changes, setup instructions for config changes.
+  </Step>
+  <Step title="Update changelog">
+    Appends a new entry to `CHANGELOG.md` following the Keep a Changelog format:
+
+    ```markdown
+    ## [Unreleased]
+
+    ### Added
+    - New features
+
+    ### Changed
+    - Modified functionality
+
+    ### Fixed
+    - Bug fixes
+
+    ### Removed
+    - Removed features
+    ```
+  </Step>
+</Steps>
+
+## Output
+
+After a successful ship, you receive:
+
+- The commit hash and message
+- The live deployment URL
+- A screenshot of the production site
+- A summary of changelog additions
+- A list of documentation files updated
+
+## Works well with
+
+- `/commit` — Use `/commit` for incremental saves during development; use `/ship` when you're ready to release.
+- `test` — Run your test suite before `/ship` to catch regressions before they reach production.
+
+## Installation
+
+```bash
+mkdir -p .claude/commands
+curl -o .claude/commands/ship.md \
+  https://raw.githubusercontent.com/leadgenjay/claude-skills/main/commands/ship/command.md
+```
+
+Then invoke it in Claude Code:
+
+```
+/ship
+```
+
+<Tip>
+  Because `/ship` does a force deploy with no cache, it's slightly slower than a standard Vercel deployment. This is intentional — it guarantees you're always seeing a fresh build of your current code.
+</Tip>
